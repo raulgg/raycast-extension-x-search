@@ -5,7 +5,7 @@ This page explains where to report bugs, propose ideas, and send code.
 X Search lives in two places:
 
 - **The development repository**, [raulgg/raycast-extension-x-search](https://github.com/raulgg/raycast-extension-x-search). This is where development happens.
-- **The Store repository**, [raycast/extensions](https://github.com/raycast/extensions), under `extensions/x-search`, once the extension is published. That is what the Raycast Store ships.
+- **The Store repository**, [raycast/extensions](https://github.com/raycast/extensions), under [`extensions/x-search`](https://github.com/raycast/extensions/tree/main/extensions/x-search). That is what the [Raycast Store](https://www.raycast.com/raulg/x-search) ships.
 
 A [repository sync](#how-repository-sync-works) keeps the two the same. [ADR 0001](docs/adr/0001-development-and-store-repositories.md) explains why there are two. This guide lives only in the development repository, and each instruction names the repository it applies to.
 
