@@ -10,22 +10,22 @@ const LEADING_HASH_MARKS = /^#+/;
 const LEADING_AT_SIGNS = /^@+/;
 
 function splitWords(text: string): string[] {
-  return nonEmpty(text.split(WORD_SEPARATOR));
+  return dropEmptyStrings(text.split(WORD_SEPARATOR));
 }
 
 function splitList(text: string): string[] {
-  return nonEmpty(text.split(LIST_SEPARATOR));
+  return dropEmptyStrings(text.split(LIST_SEPARATOR));
 }
 
 function stripLeading(words: string[], leadingMarks: RegExp): string[] {
-  return nonEmpty(words.map((word) => word.replace(leadingMarks, "")));
+  return dropEmptyStrings(words.map((word) => word.replace(leadingMarks, "")));
 }
 
-function nonEmpty(parts: string[]): string[] {
+function dropEmptyStrings(parts: string[]): string[] {
   return parts.filter((part) => part !== "");
 }
 
-function orGroup(items: string[]): string {
+function writeOrGroup(items: string[]): string {
   if (items.length === 0) return "";
   if (items.length === 1) return items[0];
   return `(${items.join(" OR ")})`;
@@ -43,7 +43,7 @@ function writeExactPhrasePart(text: string): string {
 }
 
 function writeAnyWordsPart(text: string): string {
-  return orGroup(splitWords(text).filter((word) => word !== "OR"));
+  return writeOrGroup(splitWords(text).filter((word) => word !== "OR"));
 }
 
 function writeNoneWordsPart(text: string): string {
@@ -53,11 +53,11 @@ function writeNoneWordsPart(text: string): string {
 }
 
 function writeHashtagsPart(text: string): string {
-  return orGroup(stripLeading(splitList(text), LEADING_HASH_MARKS).map((tag) => `#${tag}`));
+  return writeOrGroup(stripLeading(splitList(text), LEADING_HASH_MARKS).map((tag) => `#${tag}`));
 }
 
 function writeAccountsPart(text: string, writeAccount: (account: string) => string): string {
-  return orGroup(stripLeading(splitList(text), LEADING_AT_SIGNS).map(writeAccount));
+  return writeOrGroup(stripLeading(splitList(text), LEADING_AT_SIGNS).map(writeAccount));
 }
 
 function writeMinimumCountPart(operator: string, value: string): string {
@@ -89,7 +89,7 @@ function writeFilterPart(name: string, mode: FilterMode): string {
 }
 
 export function writeSearchQuery(values: AdvancedSearchValues): string {
-  const otherParts = nonEmpty([
+  const otherParts = dropEmptyStrings([
     writeExactPhrasePart(values.exactPhrase),
     writeAnyWordsPart(values.anyWords),
     writeNoneWordsPart(values.noneWords),
@@ -106,5 +106,5 @@ export function writeSearchQuery(values: AdvancedSearchValues): string {
     writeFilterPart("replies", values.replies),
     writeFilterPart("links", values.links),
   ]);
-  return nonEmpty([writeAllWordsPart(values.allWords, otherParts.length > 0), ...otherParts]).join(" ");
+  return dropEmptyStrings([writeAllWordsPart(values.allWords, otherParts.length > 0), ...otherParts]).join(" ");
 }

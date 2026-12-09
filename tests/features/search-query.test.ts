@@ -3,7 +3,7 @@ import { type AdvancedSearchValues } from "@/features/search-form";
 import { buildSearchLink } from "@/features/search-link";
 import { writeSearchQuery } from "@/features/search-query";
 
-function advancedSearchForm(overrides: Partial<AdvancedSearchValues> = {}): AdvancedSearchValues {
+function buildAdvancedSearchValues(overrides: Partial<AdvancedSearchValues> = {}): AdvancedSearchValues {
   return {
     allWords: "",
     exactPhrase: "",
@@ -39,7 +39,7 @@ test.each<[string, Partial<AdvancedSearchValues>, string]>([
   ["only replies", { replies: "only" }, "filter:replies"],
   ["excluded replies and only links", { replies: "exclude", links: "only" }, "-filter:replies filter:links"],
 ])("writes %s", (_name, overrides, expected) => {
-  const filled = advancedSearchForm(overrides);
+  const filled = buildAdvancedSearchValues(overrides);
 
   const searchQuery = writeSearchQuery(filled);
 
@@ -47,7 +47,7 @@ test.each<[string, Partial<AdvancedSearchValues>, string]>([
 });
 
 test("leaves replies and links out of the query when they are included", () => {
-  const filled = advancedSearchForm({ allWords: "cats", replies: "include", links: "include" });
+  const filled = buildAdvancedSearchValues({ allWords: "cats", replies: "include", links: "include" });
 
   const searchQuery = writeSearchQuery(filled);
 
@@ -55,7 +55,7 @@ test("leaves replies and links out of the query when they are included", () => {
 });
 
 test("joins two from-accounts and two hashtags with OR", () => {
-  const filled = advancedSearchForm({ fromAccounts: "@nasa @esa", hashtags: "#a #b" });
+  const filled = buildAdvancedSearchValues({ fromAccounts: "@nasa @esa", hashtags: "#a #b" });
 
   const searchQuery = writeSearchQuery(filled);
 
@@ -63,7 +63,7 @@ test("joins two from-accounts and two hashtags with OR", () => {
 });
 
 test("splits mentioned accounts on commas and strips every leading @", () => {
-  const filled = advancedSearchForm({ fromAccounts: "@@X", mentionedAccounts: "@SFBART, @Caltrain" });
+  const filled = buildAdvancedSearchValues({ fromAccounts: "@@X", mentionedAccounts: "@SFBART, @Caltrain" });
 
   const searchQuery = writeSearchQuery(filled);
 
@@ -71,7 +71,7 @@ test("splits mentioned accounts on commas and strips every leading @", () => {
 });
 
 test("drops quotes inside an exact phrase before wrapping it", () => {
-  const filled = advancedSearchForm({ exactPhrase: 'say "hi"' });
+  const filled = buildAdvancedSearchValues({ exactPhrase: 'say "hi"' });
 
   const searchQuery = writeSearchQuery(filled);
 
@@ -87,7 +87,7 @@ test.each([
   ["omits a fraction below one", "0.9", ""],
   ["omits digits mixed with letters", "10abc", ""],
 ])("%s for minimum likes", (_name, minLikes, expected) => {
-  const filled = advancedSearchForm({ minLikes });
+  const filled = buildAdvancedSearchValues({ minLikes });
 
   const searchQuery = writeSearchQuery(filled);
 
@@ -96,7 +96,7 @@ test.each([
 
 test("writes a local calendar day and puts until before since", () => {
   expect(process.env.TZ).toBe("America/Los_Angeles");
-  const filled = advancedSearchForm({ fromDate: new Date(2026, 0, 2, 20, 0), toDate: new Date(2026, 1, 1) });
+  const filled = buildAdvancedSearchValues({ fromDate: new Date(2026, 0, 2, 20, 0), toDate: new Date(2026, 1, 1) });
 
   const searchQuery = writeSearchQuery(filled);
 
@@ -108,7 +108,7 @@ test.each([
   ["To on 31 December", null, new Date(2026, 11, 31), "until:2027-01-01"],
   ["To on the last day of February", null, new Date(2026, 1, 28), "until:2026-03-01"],
 ])("keeps posts from the To day for %s", (_name, fromDate, toDate, expected) => {
-  const filled = advancedSearchForm({ fromDate, toDate });
+  const filled = buildAdvancedSearchValues({ fromDate, toDate });
 
   const searchQuery = writeSearchQuery(filled);
 
@@ -116,7 +116,7 @@ test.each([
 });
 
 test("splits hashtags on commas as accounts are split", () => {
-  const filled = advancedSearchForm({ hashtags: "#cats,#dogs, birds" });
+  const filled = buildAdvancedSearchValues({ hashtags: "#cats,#dogs, birds" });
 
   const searchQuery = writeSearchQuery(filled);
 
@@ -124,8 +124,8 @@ test("splits hashtags on commas as accounts are split", () => {
 });
 
 test("writes one hashtag from a word and collapses extra hash marks", () => {
-  const word = advancedSearchForm({ hashtags: "ThrowbackThursday" });
-  const repeated = advancedSearchForm({ hashtags: "##ThrowbackThursday" });
+  const word = buildAdvancedSearchValues({ hashtags: "ThrowbackThursday" });
+  const repeated = buildAdvancedSearchValues({ hashtags: "##ThrowbackThursday" });
 
   const wordSearchQuery = writeSearchQuery(word);
   const repeatedSearchQuery = writeSearchQuery(repeated);
@@ -135,7 +135,7 @@ test("writes one hashtag from a word and collapses extra hash marks", () => {
 });
 
 test("drops a typed OR from any of these words before joining them", () => {
-  const filled = advancedSearchForm({ anyWords: "cats OR dogs" });
+  const filled = buildAdvancedSearchValues({ anyWords: "cats OR dogs" });
 
   const searchQuery = writeSearchQuery(filled);
 
@@ -143,7 +143,7 @@ test("drops a typed OR from any of these words before joining them", () => {
 });
 
 test("strips leading minuses from an excluded word before adding one", () => {
-  const filled = advancedSearchForm({ noneWords: "-cats" });
+  const filled = buildAdvancedSearchValues({ noneWords: "-cats" });
 
   const searchQuery = writeSearchQuery(filled);
 
@@ -151,7 +151,7 @@ test("strips leading minuses from an excluded word before adding one", () => {
 });
 
 test("writes every field in the fixed part order", () => {
-  const filled = advancedSearchForm({
+  const filled = buildAdvancedSearchValues({
     allWords: "cats dogs",
     exactPhrase: "happy hour",
     anyWords: "birds mice",
@@ -178,18 +178,18 @@ test("writes every field in the fixed part order", () => {
 });
 
 test("parenthesizes OR in all of these words only when another part exists", () => {
-  const alone = advancedSearchForm({ allWords: "cats OR dogs" });
-  const withPhrase = advancedSearchForm({ allWords: "cats OR dogs", exactPhrase: "happy hour", minLikes: "10" });
+  const alone = buildAdvancedSearchValues({ allWords: "cats OR dogs" });
+  const withPhrase = buildAdvancedSearchValues({ allWords: "cats OR dogs", exactPhrase: "happy hour", minLikes: "10" });
 
   const aloneSearchQuery = writeSearchQuery(alone);
-  const combinedSearchQuery = writeSearchQuery(withPhrase);
+  const withPhraseSearchQuery = writeSearchQuery(withPhrase);
 
   expect(aloneSearchQuery).toBe("cats OR dogs");
-  expect(combinedSearchQuery).toBe('(cats OR dogs) "happy hour" min_faves:10');
+  expect(withPhraseSearchQuery).toBe('(cats OR dogs) "happy hour" min_faves:10');
 });
 
 test("returns no query and no link for an empty form", () => {
-  const empty = advancedSearchForm();
+  const empty = buildAdvancedSearchValues();
 
   const searchQuery = writeSearchQuery(empty);
   const searchLink = buildSearchLink(searchQuery, "top");
