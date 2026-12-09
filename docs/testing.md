@@ -31,3 +31,13 @@ npm run quality-check
 ```
 
 Run `npm run quality-check` before you finish. It runs the same checks as the Quality workflow.
+
+When an AI tool, its JSDoc, or `extension/ai.yaml` changes, also run the evals in `ai.yaml` from `extension/`. Sign in with `npx ray login` if the CLI asks.
+
+```sh
+npx ray evals
+```
+
+The evals stay out of `quality-check` and CI, because Raycast runs them remotely and they need a login.
+
+Evals are probabilistic. A rare miss on one check is a known gap, not a failure, unless it repeats.
