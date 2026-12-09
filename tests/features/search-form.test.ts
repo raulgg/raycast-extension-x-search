@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { isFromDateAfterToDate, restoreForm, validateWholeNumber } from "@/features/search-form";
+import { isFromDateAfterToDate, restoreAdvancedSearchValues, validateMinimumCountText } from "@/features/search-form";
 import { writeSearchQuery } from "@/features/search-query";
 
 test.each([
@@ -11,14 +11,14 @@ test.each([
   ["letters", "abc", "Use a whole number"],
   ["digits mixed with letters", "10abc", "Use a whole number"],
 ])("validates count %s", (_name, input, expected) => {
-  const error = validateWholeNumber(input);
+  const error = validateMinimumCountText(input);
 
   expect(error).toBe(expected);
 });
 
 test("merges draft values over an empty form", () => {
-  const empty = restoreForm();
-  const restored = restoreForm({ exactPhrase: "happy hour", replies: "only" });
+  const empty = restoreAdvancedSearchValues();
+  const restored = restoreAdvancedSearchValues({ exactPhrase: "happy hour", replies: "only" });
 
   const emptyQuery = writeSearchQuery(empty);
   const restoredQuery = writeSearchQuery(restored);
@@ -28,13 +28,13 @@ test("merges draft values over an empty form", () => {
 });
 
 test("restores a YYYY-MM-DD draft as that local calendar day", () => {
-  const restored = restoreForm({ fromDate: "2026-01-02", toDate: "2026-02-01" });
+  const restored = restoreAdvancedSearchValues({ fromDate: "2026-01-02", toDate: "2026-02-01" });
 
-  const query = writeSearchQuery(restored);
+  const searchQuery = writeSearchQuery(restored);
 
   expect(restored.fromDate).toEqual(new Date(2026, 0, 2));
   expect(restored.toDate).toEqual(new Date(2026, 1, 1));
-  expect(query).toBe("until:2026-02-02 since:2026-01-02");
+  expect(searchQuery).toBe("until:2026-02-02 since:2026-01-02");
 });
 
 test.each([
@@ -42,12 +42,12 @@ test.each([
   ["a timestamp", "2026-01-02T00:00:00.000Z"],
   ["an invalid date", new Date(Number.NaN)],
 ])("drops a draft From date that is %s", (_name, fromDate) => {
-  const restored = restoreForm({ fromDate });
+  const restored = restoreAdvancedSearchValues({ fromDate });
 
-  const query = writeSearchQuery(restored);
+  const searchQuery = writeSearchQuery(restored);
 
   expect(restored.fromDate).toBeNull();
-  expect(query).toBe("");
+  expect(searchQuery).toBe("");
 });
 
 test.each([
@@ -62,32 +62,32 @@ test.each([
 });
 
 test("submitted empty From and To are no dates and write no date parts", () => {
-  const submitted = { ...restoreForm({ allWords: "cats" }), fromDate: undefined, toDate: undefined };
+  const submitted = { ...restoreAdvancedSearchValues({ allWords: "cats" }), fromDate: undefined, toDate: undefined };
 
   const invalid = isFromDateAfterToDate(submitted.fromDate, submitted.toDate);
-  const query = writeSearchQuery(submitted);
+  const searchQuery = writeSearchQuery(submitted);
 
   expect(invalid).toBe(false);
-  expect(query).toBe("cats");
+  expect(searchQuery).toBe("cats");
 });
 
 test("restores an unknown replies draft as include", () => {
-  const restored = restoreForm({ replies: "sometimes" });
+  const restored = restoreAdvancedSearchValues({ replies: "sometimes" });
 
-  const query = writeSearchQuery(restored);
+  const searchQuery = writeSearchQuery(restored);
 
   expect(restored.replies).toBe("include");
-  expect(query).toBe("");
+  expect(searchQuery).toBe("");
 });
 
 test("restores only text draft values and drops fields the form does not have", () => {
   const draft = { allWords: 280, exactPhrase: "happy hour", fromDate: 0, retiredField: "cats" };
 
-  const restored = restoreForm(draft);
-  const query = writeSearchQuery(restored);
+  const restored = restoreAdvancedSearchValues(draft);
+  const searchQuery = writeSearchQuery(restored);
 
   expect(restored).not.toHaveProperty("retiredField");
   expect(restored.allWords).toBe("");
   expect(restored.fromDate).toBeNull();
-  expect(query).toBe('"happy hour"');
+  expect(searchQuery).toBe('"happy hour"');
 });
