@@ -8,3 +8,217 @@ instructions: |
   Always reply with the search link as a Markdown link, followed by the search query in inline code.
   Say the search opened on x.com only when hasOpened is true.
   If the extension user denies the confirmation, don't call build-x-search-link again or write a search link yourself for the same request.
+evals:
+  - input: "@x-search posts from raycast about AI extensions"
+    mocks:
+      build-x-search-link:
+        searchQuery: "AI extensions from:raycast"
+        searchLink: "https://x.com/search?q=AI+extensions+from%3Araycast&src=typed_query&f=top"
+        hasOpened: true
+    expected:
+      - callsTool:
+          name: build-x-search-link
+          arguments:
+            fromAccounts:
+              includes: raycast
+      - or:
+          - callsTool:
+              name: build-x-search-link
+              arguments:
+                allWords:
+                  includes: extensions
+          - callsTool:
+              name: build-x-search-link
+              arguments:
+                anyWords:
+                  includes: extensions
+          - callsTool:
+              name: build-x-search-link
+              arguments:
+                exactPhrase:
+                  includes: extensions
+      - includes: x.com/search
+      - not:
+          callsTool:
+            name: build-x-search-link
+            arguments:
+              requestedResultsTab: latest
+      - not:
+          callsTool:
+            name: build-x-search-link
+            arguments:
+              requestedLanguage: en
+  - input: "@x-search latest posts with #buildinpublic, no replies"
+    mocks:
+      build-x-search-link:
+        searchQuery: "#buildinpublic -filter:replies"
+        searchLink: "https://x.com/search?q=%23buildinpublic+-filter%3Areplies&src=typed_query&f=live"
+        hasOpened: true
+    expected:
+      - callsTool:
+          name: build-x-search-link
+          arguments:
+            hashtags:
+              includes: buildinpublic
+            replies: exclude
+            requestedResultsTab: latest
+      - not:
+          callsTool:
+            name: build-x-search-link
+            arguments:
+              requestedLanguage: en
+  - input: "@x-search posts mentioning @vercel with at least 100 likes between 2026-11-01 and 2026-11-30"
+    mocks:
+      build-x-search-link:
+        searchQuery: "@vercel min_faves:100 until:2026-12-01 since:2026-11-01"
+        searchLink: "https://x.com/search?q=%40vercel+min_faves%3A100+until%3A2026-12-01+since%3A2026-11-01&src=typed_query&f=top"
+        hasOpened: true
+    expected:
+      - callsTool:
+          name: build-x-search-link
+          arguments:
+            mentionedAccounts:
+              includes: vercel
+            minLikes: 100
+            fromDate: "2026-11-01"
+            toDate: "2026-11-30"
+      - not:
+          callsTool:
+            name: build-x-search-link
+            arguments:
+              requestedLanguage: en
+      - not:
+          callsTool:
+            name: build-x-search-link
+            arguments:
+              requestedResultsTab: latest
+  - input: "@x-search Spanish posts about inteligencia artificial that have links"
+    mocks:
+      build-x-search-link:
+        searchQuery: "inteligencia artificial lang:es filter:links"
+        searchLink: "https://x.com/search?q=inteligencia+artificial+lang%3Aes+filter%3Alinks&src=typed_query&f=top"
+        hasOpened: true
+    expected:
+      - callsTool:
+          name: build-x-search-link
+          arguments:
+            requestedLanguage: es
+            links: only
+      - or:
+          - callsTool:
+              name: build-x-search-link
+              arguments:
+                allWords:
+                  includes: inteligencia
+          - callsTool:
+              name: build-x-search-link
+              arguments:
+                anyWords:
+                  includes: inteligencia
+          - callsTool:
+              name: build-x-search-link
+              arguments:
+                exactPhrase:
+                  includes: inteligencia
+      - not:
+          callsTool:
+            name: build-x-search-link
+            arguments:
+              requestedResultsTab: latest
+  - input: "@x-search what are people saying about Raycast on 2026-12-01?"
+    usedAsExample: false
+    mocks:
+      build-x-search-link:
+        searchQuery: "Raycast until:2026-12-02 since:2026-12-01"
+        searchLink: "https://x.com/search?q=Raycast+until%3A2026-12-02+since%3A2026-12-01&src=typed_query&f=top"
+        hasOpened: true
+    expected:
+      - callsTool:
+          name: build-x-search-link
+          arguments:
+            allWords:
+              includes: Raycast
+            fromDate: "2026-12-01"
+            toDate: "2026-12-01"
+      - meetsCriteria: "Gives a search link and does not claim to know what the posts say"
+      - not:
+          callsTool:
+            name: build-x-search-link
+            arguments:
+              requestedResultsTab: latest
+      - not:
+          callsTool:
+            name: build-x-search-link
+            arguments:
+              requestedLanguage: en
+  - input: "@x-search posts mentioning AI agents"
+    usedAsExample: false
+    mocks:
+      build-x-search-link:
+        searchQuery: "AI agents"
+        searchLink: "https://x.com/search?q=AI+agents&src=typed_query&f=top"
+        hasOpened: true
+    expected:
+      - callsTool: build-x-search-link
+      - not:
+          callsTool:
+            name: build-x-search-link
+            arguments:
+              mentionedAccounts:
+                includes: AI
+      - not:
+          callsTool:
+            name: build-x-search-link
+            arguments:
+              mentionedAccounts:
+                includes: agents
+      - or:
+          - callsTool:
+              name: build-x-search-link
+              arguments:
+                allWords:
+                  and:
+                    - includes: AI
+                    - includes: agents
+          - callsTool:
+              name: build-x-search-link
+              arguments:
+                exactPhrase: AI agents
+          - callsTool:
+              name: build-x-search-link
+              arguments:
+                anyWords:
+                  and:
+                    - includes: AI
+                    - includes: agents
+      - not:
+          callsTool:
+            name: build-x-search-link
+            arguments:
+              requestedResultsTab: latest
+      - not:
+          callsTool:
+            name: build-x-search-link
+            arguments:
+              requestedLanguage: en
+  - input: "@x-search posts from nasa"
+    usedAsExample: false
+    mocks:
+      build-x-search-link:
+        searchQuery: "from:nasa"
+        searchLink: "https://x.com/search?q=from%3Anasa&src=typed_query&f=top"
+        hasOpened: false
+    expected:
+      - callsTool: build-x-search-link
+      - includes: x.com/search
+      - meetsCriteria: "Gives the search link without saying the search opened"
+      - not:
+          callsTool:
+            name: build-x-search-link
+            arguments:
+              requestedResultsTab: latest
+      - not:
+          callsTool:
+            name: build-x-search-link
+            arguments:
+              requestedLanguage: en
