@@ -1,12 +1,23 @@
 import { expect, test } from "vitest";
-import { buildSearchLink, parsePreferredTab, type ResultsTab } from "@/features/search-link";
+import { buildSearch, isResultsTab, parsePreferredTab, type ResultsTab } from "@/features/search-link";
 
-test("builds a search link with the search query, the typed source, and the results tab", () => {
+test("builds a search link with the search query, the typed source, and the results tab, and keeps the search query", () => {
   const searchQuery = "what's happening";
 
-  const searchLink = buildSearchLink(searchQuery, "people");
+  const builtSearch = buildSearch(searchQuery, "people");
 
-  expect(searchLink).toBe("https://x.com/search?q=what%27s+happening&src=typed_query&f=user");
+  expect(builtSearch).toEqual({
+    searchQuery: "what's happening",
+    searchLink: "https://x.com/search?q=what%27s+happening&src=typed_query&f=user",
+  });
+});
+
+test("builds nothing for an empty search query", () => {
+  const searchQuery = "";
+
+  const builtSearch = buildSearch(searchQuery, "top");
+
+  expect(builtSearch).toBeNull();
 });
 
 test.each<{ resultsTab: ResultsTab; linkValue: string }>([
@@ -18,9 +29,9 @@ test.each<{ resultsTab: ResultsTab; linkValue: string }>([
 ])("opens the $resultsTab results tab", ({ resultsTab, linkValue }) => {
   const searchQuery = "cats";
 
-  const searchLink = buildSearchLink(searchQuery, resultsTab);
+  const builtSearch = buildSearch(searchQuery, resultsTab);
 
-  expect(new URL(searchLink ?? "").searchParams.get("f")).toBe(linkValue);
+  expect(new URL(builtSearch?.searchLink ?? "").searchParams.get("f")).toBe(linkValue);
 });
 
 test.each([
@@ -32,17 +43,29 @@ test.each([
 ])("opens $name", ({ preference, linkValue }) => {
   const searchQuery = "cats";
 
-  const searchLink = buildSearchLink(searchQuery, parsePreferredTab(preference));
+  const builtSearch = buildSearch(searchQuery, parsePreferredTab(preference));
 
-  expect(new URL(searchLink ?? "").searchParams.get("f")).toBe(linkValue);
+  expect(new URL(builtSearch?.searchLink ?? "").searchParams.get("f")).toBe(linkValue);
 });
 
-test("keeps a typed search query with operators, quotes, and symbols intact in the link", () => {
+test("keeps a typed search query with operators, quotes, and symbols intact in the search link", () => {
   const searchQuery = '"happy hour" from:X (#cats OR @dogs) -filter:replies min_faves:10 & 100%';
 
-  const searchLink = buildSearchLink(searchQuery, "top");
+  const builtSearch = buildSearch(searchQuery, "top");
 
-  expect(new URL(searchLink ?? "").searchParams.get("q")).toBe(
+  expect(new URL(builtSearch?.searchLink ?? "").searchParams.get("q")).toBe(
     '"happy hour" from:X (#cats OR @dogs) -filter:replies min_faves:10 & 100%',
   );
+});
+
+test.each([
+  { value: "top", isExpectedResultsTab: true },
+  { value: "lists", isExpectedResultsTab: true },
+  { value: "live", isExpectedResultsTab: false },
+  { value: "Top", isExpectedResultsTab: false },
+  { value: undefined, isExpectedResultsTab: false },
+])("recognizes $value as a results tab: $isExpectedResultsTab", ({ value, isExpectedResultsTab }) => {
+  const isKnownResultsTab = isResultsTab(value);
+
+  expect(isKnownResultsTab).toBe(isExpectedResultsTab);
 });
