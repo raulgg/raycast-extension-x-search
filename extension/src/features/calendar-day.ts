@@ -17,7 +17,7 @@ export function parseCalendarDay(value: string): Date | null {
 
 const FIRST_PICKABLE_YEAR = 2006;
 
-export function pickableDateRange(): { min: Date; max: Date } {
+export function findPickableDateRange(): { min: Date; max: Date } {
   const today = new Date();
   return {
     min: new Date(FIRST_PICKABLE_YEAR, 0, 1),
@@ -25,7 +25,7 @@ export function pickableDateRange(): { min: Date; max: Date } {
   };
 }
 
-export function nextCalendarDay(date: Date): Date {
+export function addOneCalendarDay(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
 }
 

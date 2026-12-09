@@ -2,7 +2,7 @@ import { Action, ActionPanel, type Keyboard } from "@raycast/api";
 import { type AdvancedSearchValues } from "../features/search-form";
 import { RESULTS_TAB_TITLES, RESULTS_TABS, type PreferredTab, type ResultsTab } from "../features/search-link";
 
-export type SearchHandler = (values: AdvancedSearchValues, resultsTab: ResultsTab) => Promise<boolean>;
+export type SearchSubmitter = (values: AdvancedSearchValues, resultsTab: ResultsTab) => Promise<boolean>;
 
 const SEARCH_IN_SHORTCUT: Keyboard.Shortcut = {
   macOS: { modifiers: ["cmd", "shift"], key: "return" },
@@ -10,15 +10,15 @@ const SEARCH_IN_SHORTCUT: Keyboard.Shortcut = {
 };
 
 export function SearchActions({
-  query,
+  searchQuery,
   searchLink,
   preferredTab,
   onSearch,
 }: {
-  query: string;
+  searchQuery: string;
   searchLink: string | null;
   preferredTab: PreferredTab;
-  onSearch: SearchHandler;
+  onSearch: SearchSubmitter;
 }) {
   return (
     <ActionPanel>
@@ -37,7 +37,7 @@ export function SearchActions({
       </ActionPanel.Submenu>
       {searchLink !== null ? (
         <>
-          <Action.CopyToClipboard title="Copy Query" content={query} />
+          <Action.CopyToClipboard title="Copy Query" content={searchQuery} />
           <Action.CopyToClipboard title="Copy Search Link" content={searchLink} />
         </>
       ) : null}

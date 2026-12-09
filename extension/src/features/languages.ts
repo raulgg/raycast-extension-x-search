@@ -52,14 +52,14 @@ const LANGUAGE_CODES = [
 
 const englishLanguageNames = new Intl.DisplayNames(["en"], { type: "language" });
 
-function byEnglishTitle(left: LanguageOption, right: LanguageOption): number {
+function compareByEnglishTitle(left: LanguageOption, right: LanguageOption): number {
   return left.title.localeCompare(right.title, "en");
 }
 
 const languagesByEnglishTitle = LANGUAGE_CODES.map((code) => ({
   value: code,
   title: englishLanguageNames.of(code) ?? code,
-})).sort(byEnglishTitle);
+})).sort(compareByEnglishTitle);
 
 export const LANGUAGE_OPTIONS: readonly LanguageOption[] = [
   { value: ANY_LANGUAGE, title: "Any language" },
