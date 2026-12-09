@@ -2,7 +2,8 @@ import { Form } from "@raycast/api";
 import { type useForm } from "@raycast/utils";
 import { findPickableDateRange } from "../features/calendar-day";
 import { LANGUAGE_OPTIONS } from "../features/languages";
-import { FILTER_MODES, parseFilterMode, type AdvancedSearchValues, type FilterMode } from "../features/search-form";
+import { FILTER_MODES, type FilterMode } from "../features/search-conditions";
+import { parseFilterMode, type AdvancedSearchValues } from "../features/search-form";
 
 export type AdvancedSearchItemProps = ReturnType<typeof useForm<AdvancedSearchValues>>["itemProps"];
 
