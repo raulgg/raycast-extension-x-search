@@ -72,11 +72,11 @@ export function validateMinimumCountText(value: string | undefined): string | un
   return undefined;
 }
 
-function startOfCalendarDay(date: Date): number {
+function computeCalendarDayStartMilliseconds(date: Date): number {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
 }
 
 export function isFromDateAfterToDate(fromDate: Date | null | undefined, toDate: Date | null | undefined): boolean {
   if (fromDate == null || toDate == null) return false;
-  return startOfCalendarDay(fromDate) > startOfCalendarDay(toDate);
+  return computeCalendarDayStartMilliseconds(fromDate) > computeCalendarDayStartMilliseconds(toDate);
 }
