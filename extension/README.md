@@ -6,7 +6,7 @@ X Search writes the search link and opens it in your browser. You do not need to
 
 ## Quick Search
 
-Type a query the way you would in X's search box, then press Enter. Plain words work, for example `solar eclipse`, or use X's search operators, such as `"solar eclipse" min_faves:500 filter:media`.
+Type a search query the way you would in X's search box, then press Enter. Plain words work, for example `solar eclipse`, or use X's search operators, such as `"solar eclipse" min_faves:500 filter:media`.
 
 ## Advanced Search
 
@@ -15,10 +15,10 @@ Fill in any fields and search:
 - Words: all of these words, an exact phrase, any of these words, none of these words, hashtags, and a language
 - Accounts: posts from an account, in reply to an account, or mentioning one
 - Filters: include, only, or leave out replies and posts with links
-- Engagement: a minimum number of replies, Likes, and reposts
+- Engagement: a minimum number of replies, likes, and reposts
 - Dates: posts published from one day to another, both days included
 
-To open another results tab (Top, Latest, People, Media, or Lists), choose it under the "Search in..." action. Other actions include "Copy Query", which copies the search query the form writes, and "Copy Search Link".
+To open another results tab (Top, Latest, People, Media, or Lists), choose it under the "Search in..." action. Other actions include "Copy Search Query", which copies the search query the form writes, and "Copy Search Link".
 
 ## Preferences
 
