@@ -1,0 +1,29 @@
+name: Pull Request Description
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-description-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  follows-template:
+    name: Follows the template
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the template and the check
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            .github/pull_request_template.md
+            .github/scripts/check-pr-description.sh
+          sparse-checkout-cone-mode: false
+      - name: Check the description against the template
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: bash .github/scripts/check-pr-description.sh .github/pull_request_template.md
