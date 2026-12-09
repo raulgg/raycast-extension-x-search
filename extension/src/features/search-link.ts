@@ -24,8 +24,20 @@ export function parsePreferredTab(preference: string | undefined): PreferredTab 
   return preference === "latest" ? "latest" : "top";
 }
 
-export function buildSearchLink(searchQuery: string, resultsTab: ResultsTab): string | null {
+export function isResultsTab(value: unknown): value is ResultsTab {
+  return RESULTS_TABS.some((resultsTab) => resultsTab === value);
+}
+
+/** A search query and the search link that opens it. */
+export type BuiltSearch = { searchQuery: string; searchLink: string };
+
+/** Returns null when there is nothing to search. */
+export function buildSearch(searchQuery: string, resultsTab: ResultsTab): BuiltSearch | null {
   if (searchQuery === "") return null;
+  return { searchQuery, searchLink: buildSearchLink(searchQuery, resultsTab) };
+}
+
+function buildSearchLink(searchQuery: string, resultsTab: ResultsTab): string {
   const searchLink = new URL("https://x.com/search");
   searchLink.searchParams.set("q", searchQuery);
   searchLink.searchParams.set("src", "typed_query");

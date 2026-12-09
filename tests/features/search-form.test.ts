@@ -1,11 +1,11 @@
 import { expect, test } from "vitest";
 import {
   convertFormToSearchConditions,
-  isFromDateAfterToDate,
   restoreAdvancedSearchValues,
   validateMinimumCountText,
   type AdvancedSearchValues,
 } from "@/features/search-form";
+import { findProblemsInSearchConditions } from "@/features/search-problems";
 import { writeSearchQuery } from "@/features/search-query";
 
 test.each([
@@ -58,24 +58,14 @@ test.each([
   expect(searchQuery).toBe("");
 });
 
-test.each([
-  ["a later from date", new Date(2026, 1, 2), new Date(2026, 0, 2), true],
-  ["the same day", new Date(2026, 0, 2), new Date(2026, 0, 2), false],
-  ["the same day at a later time", new Date(2026, 0, 2, 20, 0), new Date(2026, 0, 2), false],
-  ["a missing to date", new Date(2026, 0, 2), null, false],
-])("from after to is %s", (_name, fromDate, toDate, isExpectedAfter) => {
-  const isFromAfterTo = isFromDateAfterToDate(fromDate, toDate);
-
-  expect(isFromAfterTo).toBe(isExpectedAfter);
-});
-
 test("submitted empty From and To are no dates and write no date parts", () => {
   const submitted = { ...restoreAdvancedSearchValues({ allWords: "cats" }), fromDate: undefined, toDate: undefined };
 
-  const isFromAfterTo = isFromDateAfterToDate(submitted.fromDate, submitted.toDate);
-  const searchQuery = writeSearchQuery(convertFormToSearchConditions(submitted));
+  const conditions = convertFormToSearchConditions(submitted);
+  const problems = findProblemsInSearchConditions(conditions);
+  const searchQuery = writeSearchQuery(conditions);
 
-  expect(isFromAfterTo).toBe(false);
+  expect(problems).toEqual([]);
   expect(searchQuery).toBe("cats");
 });
 
