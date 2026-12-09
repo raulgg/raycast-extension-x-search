@@ -139,8 +139,8 @@ export function EngagementSection({ itemProps }: SectionProps) {
         {...itemProps.minReplies}
       />
       <Form.TextField
-        title="Minimum Likes"
-        {...buildExampleProps("280", "posts with at least 280 Likes")}
+        title="Minimum likes"
+        {...buildExampleProps("280", "posts with at least 280 likes")}
         {...itemProps.minLikes}
       />
       <Form.TextField
