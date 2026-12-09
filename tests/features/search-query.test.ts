@@ -127,11 +127,11 @@ test("writes one hashtag from a word and collapses extra hash marks", () => {
   const word = advancedSearchForm({ hashtags: "ThrowbackThursday" });
   const repeated = advancedSearchForm({ hashtags: "##ThrowbackThursday" });
 
-  const wordQuery = writeSearchQuery(word);
-  const repeatedQuery = writeSearchQuery(repeated);
+  const wordSearchQuery = writeSearchQuery(word);
+  const repeatedSearchQuery = writeSearchQuery(repeated);
 
-  expect(wordQuery).toBe("#ThrowbackThursday");
-  expect(repeatedQuery).toBe("#ThrowbackThursday");
+  expect(wordSearchQuery).toBe("#ThrowbackThursday");
+  expect(repeatedSearchQuery).toBe("#ThrowbackThursday");
 });
 
 test("drops a typed OR from any of these words before joining them", () => {
@@ -181,11 +181,11 @@ test("parenthesizes OR in all of these words only when another part exists", () 
   const alone = advancedSearchForm({ allWords: "cats OR dogs" });
   const withPhrase = advancedSearchForm({ allWords: "cats OR dogs", exactPhrase: "happy hour", minLikes: "10" });
 
-  const aloneQuery = writeSearchQuery(alone);
-  const combinedQuery = writeSearchQuery(withPhrase);
+  const aloneSearchQuery = writeSearchQuery(alone);
+  const combinedSearchQuery = writeSearchQuery(withPhrase);
 
-  expect(aloneQuery).toBe("cats OR dogs");
-  expect(combinedQuery).toBe('(cats OR dogs) "happy hour" min_faves:10');
+  expect(aloneSearchQuery).toBe("cats OR dogs");
+  expect(combinedSearchQuery).toBe('(cats OR dogs) "happy hour" min_faves:10');
 });
 
 test("returns no query and no link for an empty form", () => {
