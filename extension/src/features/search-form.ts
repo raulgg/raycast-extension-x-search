@@ -1,6 +1,6 @@
 import { parseCalendarDay } from "./calendar-day";
 import { ANY_LANGUAGE } from "./languages";
-import { wholeNumberDigits } from "./whole-number";
+import { parseWholeNumberDigits } from "./whole-number";
 
 export const FILTER_MODES = ["include", "only", "exclude"] as const;
 
@@ -27,11 +27,11 @@ export type AdvancedSearchValues = {
 
 export type AdvancedSearchDraft = Partial<Record<keyof AdvancedSearchValues, unknown>>;
 
-function draftText(value: unknown, fallback = ""): string {
+function readDraftText(value: unknown, fallback = ""): string {
   return typeof value === "string" ? value : fallback;
 }
 
-function parseDraftDay(value: unknown): Date | null {
+function readDraftDay(value: unknown): Date | null {
   if (typeof value === "string") return parseCalendarDay(value);
   if (value instanceof Date && !Number.isNaN(value.getTime())) return value;
   return null;
@@ -45,30 +45,30 @@ export function parseFilterMode(value: unknown): FilterMode {
   return isFilterMode(value) ? value : "include";
 }
 
-export function restoreForm(draft: AdvancedSearchDraft = {}): AdvancedSearchValues {
+export function restoreAdvancedSearchValues(draft: AdvancedSearchDraft = {}): AdvancedSearchValues {
   return {
-    allWords: draftText(draft.allWords),
-    exactPhrase: draftText(draft.exactPhrase),
-    anyWords: draftText(draft.anyWords),
-    noneWords: draftText(draft.noneWords),
-    hashtags: draftText(draft.hashtags),
-    language: draftText(draft.language, ANY_LANGUAGE),
-    fromAccounts: draftText(draft.fromAccounts),
-    toAccounts: draftText(draft.toAccounts),
-    mentionedAccounts: draftText(draft.mentionedAccounts),
+    allWords: readDraftText(draft.allWords),
+    exactPhrase: readDraftText(draft.exactPhrase),
+    anyWords: readDraftText(draft.anyWords),
+    noneWords: readDraftText(draft.noneWords),
+    hashtags: readDraftText(draft.hashtags),
+    language: readDraftText(draft.language, ANY_LANGUAGE),
+    fromAccounts: readDraftText(draft.fromAccounts),
+    toAccounts: readDraftText(draft.toAccounts),
+    mentionedAccounts: readDraftText(draft.mentionedAccounts),
     replies: parseFilterMode(draft.replies),
     links: parseFilterMode(draft.links),
-    minReplies: draftText(draft.minReplies),
-    minLikes: draftText(draft.minLikes),
-    minReposts: draftText(draft.minReposts),
-    fromDate: parseDraftDay(draft.fromDate),
-    toDate: parseDraftDay(draft.toDate),
+    minReplies: readDraftText(draft.minReplies),
+    minLikes: readDraftText(draft.minLikes),
+    minReposts: readDraftText(draft.minReposts),
+    fromDate: readDraftDay(draft.fromDate),
+    toDate: readDraftDay(draft.toDate),
   };
 }
 
-export function validateWholeNumber(value: string | undefined): string | undefined {
+export function validateMinimumCountText(value: string | undefined): string | undefined {
   if (value === undefined || value === "") return undefined;
-  if (wholeNumberDigits(value) === null) return "Use a whole number";
+  if (parseWholeNumberDigits(value) === null) return "Use a whole number";
   return undefined;
 }
 

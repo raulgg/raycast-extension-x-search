@@ -41,41 +41,41 @@ test.each<[string, Partial<AdvancedSearchValues>, string]>([
 ])("writes %s", (_name, overrides, expected) => {
   const filled = advancedSearchForm(overrides);
 
-  const query = writeSearchQuery(filled);
+  const searchQuery = writeSearchQuery(filled);
 
-  expect(query).toBe(expected);
+  expect(searchQuery).toBe(expected);
 });
 
 test("leaves replies and links out of the query when they are included", () => {
   const filled = advancedSearchForm({ allWords: "cats", replies: "include", links: "include" });
 
-  const query = writeSearchQuery(filled);
+  const searchQuery = writeSearchQuery(filled);
 
-  expect(query).toBe("cats");
+  expect(searchQuery).toBe("cats");
 });
 
 test("joins two from-accounts and two hashtags with OR", () => {
   const filled = advancedSearchForm({ fromAccounts: "@nasa @esa", hashtags: "#a #b" });
 
-  const query = writeSearchQuery(filled);
+  const searchQuery = writeSearchQuery(filled);
 
-  expect(query).toBe("(#a OR #b) (from:nasa OR from:esa)");
+  expect(searchQuery).toBe("(#a OR #b) (from:nasa OR from:esa)");
 });
 
 test("splits mentioned accounts on commas and strips every leading @", () => {
   const filled = advancedSearchForm({ fromAccounts: "@@X", mentionedAccounts: "@SFBART, @Caltrain" });
 
-  const query = writeSearchQuery(filled);
+  const searchQuery = writeSearchQuery(filled);
 
-  expect(query).toBe("from:X (@SFBART OR @Caltrain)");
+  expect(searchQuery).toBe("from:X (@SFBART OR @Caltrain)");
 });
 
 test("drops quotes inside an exact phrase before wrapping it", () => {
   const filled = advancedSearchForm({ exactPhrase: 'say "hi"' });
 
-  const query = writeSearchQuery(filled);
+  const searchQuery = writeSearchQuery(filled);
 
-  expect(query).toBe('"say hi"');
+  expect(searchQuery).toBe('"say hi"');
 });
 
 test.each([
@@ -89,18 +89,18 @@ test.each([
 ])("%s for minimum likes", (_name, minLikes, expected) => {
   const filled = advancedSearchForm({ minLikes });
 
-  const query = writeSearchQuery(filled);
+  const searchQuery = writeSearchQuery(filled);
 
-  expect(query).toBe(expected);
+  expect(searchQuery).toBe(expected);
 });
 
 test("writes a local calendar day and puts until before since", () => {
   expect(process.env.TZ).toBe("America/Los_Angeles");
   const filled = advancedSearchForm({ fromDate: new Date(2026, 0, 2, 20, 0), toDate: new Date(2026, 1, 1) });
 
-  const query = writeSearchQuery(filled);
+  const searchQuery = writeSearchQuery(filled);
 
-  expect(query).toBe("until:2026-02-02 since:2026-01-02");
+  expect(searchQuery).toBe("until:2026-02-02 since:2026-01-02");
 });
 
 test.each([
@@ -110,17 +110,17 @@ test.each([
 ])("keeps posts from the To day for %s", (_name, fromDate, toDate, expected) => {
   const filled = advancedSearchForm({ fromDate, toDate });
 
-  const query = writeSearchQuery(filled);
+  const searchQuery = writeSearchQuery(filled);
 
-  expect(query).toBe(expected);
+  expect(searchQuery).toBe(expected);
 });
 
 test("splits hashtags on commas as accounts are split", () => {
   const filled = advancedSearchForm({ hashtags: "#cats,#dogs, birds" });
 
-  const query = writeSearchQuery(filled);
+  const searchQuery = writeSearchQuery(filled);
 
-  expect(query).toBe("(#cats OR #dogs OR #birds)");
+  expect(searchQuery).toBe("(#cats OR #dogs OR #birds)");
 });
 
 test("writes one hashtag from a word and collapses extra hash marks", () => {
@@ -137,17 +137,17 @@ test("writes one hashtag from a word and collapses extra hash marks", () => {
 test("drops a typed OR from any of these words before joining them", () => {
   const filled = advancedSearchForm({ anyWords: "cats OR dogs" });
 
-  const query = writeSearchQuery(filled);
+  const searchQuery = writeSearchQuery(filled);
 
-  expect(query).toBe("(cats OR dogs)");
+  expect(searchQuery).toBe("(cats OR dogs)");
 });
 
 test("strips leading minuses from an excluded word before adding one", () => {
   const filled = advancedSearchForm({ noneWords: "-cats" });
 
-  const query = writeSearchQuery(filled);
+  const searchQuery = writeSearchQuery(filled);
 
-  expect(query).toBe("-cats");
+  expect(searchQuery).toBe("-cats");
 });
 
 test("writes every field in the fixed part order", () => {
@@ -170,9 +170,9 @@ test("writes every field in the fixed part order", () => {
     links: "only",
   });
 
-  const query = writeSearchQuery(filled);
+  const searchQuery = writeSearchQuery(filled);
 
-  expect(query).toBe(
+  expect(searchQuery).toBe(
     'cats dogs "happy hour" (birds OR mice) -spam (#t1 OR #t2) from:nasa to:esa @hubble min_replies:1 min_faves:2 min_retweets:3 lang:en until:2026-02-02 since:2026-01-02 -filter:replies filter:links',
   );
 });
@@ -191,9 +191,9 @@ test("parenthesizes OR in all of these words only when another part exists", () 
 test("returns no query and no link for an empty form", () => {
   const empty = advancedSearchForm();
 
-  const query = writeSearchQuery(empty);
-  const link = buildSearchLink(query, "top");
+  const searchQuery = writeSearchQuery(empty);
+  const searchLink = buildSearchLink(searchQuery, "top");
 
-  expect(query).toBe("");
-  expect(link).toBeNull();
+  expect(searchQuery).toBe("");
+  expect(searchLink).toBeNull();
 });

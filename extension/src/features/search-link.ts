@@ -24,11 +24,11 @@ export function parsePreferredTab(preference: string | undefined): PreferredTab 
   return preference === "latest" ? "latest" : "top";
 }
 
-export function buildSearchLink(query: string, resultsTab: ResultsTab): string | null {
-  if (query === "") return null;
-  const url = new URL("https://x.com/search");
-  url.searchParams.set("q", query);
-  url.searchParams.set("src", "typed_query");
-  url.searchParams.set("f", RESULTS_TAB_LINK_VALUES[resultsTab]);
-  return url.toString();
+export function buildSearchLink(searchQuery: string, resultsTab: ResultsTab): string | null {
+  if (searchQuery === "") return null;
+  const searchLink = new URL("https://x.com/search");
+  searchLink.searchParams.set("q", searchQuery);
+  searchLink.searchParams.set("src", "typed_query");
+  searchLink.searchParams.set("f", RESULTS_TAB_LINK_VALUES[resultsTab]);
+  return searchLink.toString();
 }
