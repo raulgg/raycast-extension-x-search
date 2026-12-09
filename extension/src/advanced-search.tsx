@@ -19,7 +19,7 @@ import {
 import { buildSearch, type ResultsTab } from "./features/search-link";
 import { findProblemsInSearchConditions } from "./features/search-problems";
 import { writeSearchQuery } from "./features/search-query";
-import { openSearchLink } from "./lib/open-search-link";
+import { openSearchLinkAndCloseMainWindow } from "./lib/open-search-link";
 import { readPreferredTab } from "./lib/preferences";
 
 async function openSearchFromForm(values: AdvancedSearchValues, resultsTab: ResultsTab): Promise<boolean> {
@@ -34,7 +34,7 @@ async function openSearchFromForm(values: AdvancedSearchValues, resultsTab: Resu
     await showToast({ style: Toast.Style.Failure, title: NOTHING_TO_SEARCH });
     return false;
   }
-  const hasOpened = await openSearchLink(builtSearch.searchLink);
+  const hasOpened = await openSearchLinkAndCloseMainWindow(builtSearch.searchLink);
   if (!hasOpened) {
     await showToast({ style: Toast.Style.Failure, title: SEARCH_LINK_DID_NOT_OPEN });
     return false;

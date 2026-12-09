@@ -20,7 +20,19 @@ Fill in any fields and search:
 
 To open another results tab (Top, Latest, People, Media, or Lists), choose it under the "Search in..." action. Other actions include "Copy Search Query", which copies the search query the form writes, and "Copy Search Link".
 
+## Ask Raycast AI
+
+In AI Chat or Quick AI, mention `@x-search` and describe the posts you want. Raycast AI fills in the search conditions, and X Search's Build X Search Link AI tool writes the search query and its search link, then opens it on x.com in your preferred browser. For example:
+
+- `@x-search posts from raycast about AI extensions`
+- `@x-search latest posts with #buildinpublic, no replies`
+- `@x-search posts mentioning @vercel with at least 100 likes since December 1`
+
+Depending on your Raycast tool permissions, Raycast may ask first and show the search query and results tab. Allow opens the search. If you deny it, the search doesn't open and Raycast AI gives no search link. To be asked again after choosing Always allow, remove the tool in Settings → AI → Tools → See Allow List.
+
+When the AI tool runs, Raycast AI replies with the search link and the search query. The AI tool does not read posts. It needs Raycast AI.
+
 ## Preferences
 
-- Preferred Tab: Top or Latest. Searches open in this tab unless you pick another in Advanced Search.
+- Preferred Tab: Top or Latest. Searches open in this tab unless you pick another in Advanced Search or ask Raycast AI for another.
 - Preferred Browser: the browser that opens your searches. Leave it empty to use your system browser.
