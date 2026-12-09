@@ -33,13 +33,13 @@ function orGroup(items: string[]): string {
 
 function writeAllWordsPart(text: string, hasOtherParts: boolean): string {
   const words = splitWords(text);
-  const typed = words.join(" ");
-  return hasOtherParts && words.includes("OR") ? `(${typed})` : typed;
+  const joinedWords = words.join(" ");
+  return hasOtherParts && words.includes("OR") ? `(${joinedWords})` : joinedWords;
 }
 
 function writeExactPhrasePart(text: string): string {
-  const exact = text.replace(/"/g, "").trim();
-  return exact === "" ? "" : `"${exact}"`;
+  const phrase = text.replace(/"/g, "").trim();
+  return phrase === "" ? "" : `"${phrase}"`;
 }
 
 function writeAnyWordsPart(text: string): string {

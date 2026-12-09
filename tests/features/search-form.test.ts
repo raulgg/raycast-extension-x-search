@@ -20,11 +20,11 @@ test("merges draft values over an empty form", () => {
   const empty = restoreAdvancedSearchValues();
   const restored = restoreAdvancedSearchValues({ exactPhrase: "happy hour", replies: "only" });
 
-  const emptyQuery = writeSearchQuery(empty);
-  const restoredQuery = writeSearchQuery(restored);
+  const emptySearchQuery = writeSearchQuery(empty);
+  const restoredSearchQuery = writeSearchQuery(restored);
 
-  expect(emptyQuery).toBe("");
-  expect(restoredQuery).toBe('"happy hour" filter:replies');
+  expect(emptySearchQuery).toBe("");
+  expect(restoredSearchQuery).toBe('"happy hour" filter:replies');
 });
 
 test("restores a YYYY-MM-DD draft as that local calendar day", () => {
@@ -55,19 +55,19 @@ test.each([
   ["the same day", new Date(2026, 0, 2), new Date(2026, 0, 2), false],
   ["the same day at a later time", new Date(2026, 0, 2, 20, 0), new Date(2026, 0, 2), false],
   ["a missing to date", new Date(2026, 0, 2), null, false],
-])("from after to is %s", (_name, fromDate, toDate, after) => {
-  const invalid = isFromDateAfterToDate(fromDate, toDate);
+])("from after to is %s", (_name, fromDate, toDate, isExpectedAfter) => {
+  const isFromAfterTo = isFromDateAfterToDate(fromDate, toDate);
 
-  expect(invalid).toBe(after);
+  expect(isFromAfterTo).toBe(isExpectedAfter);
 });
 
 test("submitted empty From and To are no dates and write no date parts", () => {
   const submitted = { ...restoreAdvancedSearchValues({ allWords: "cats" }), fromDate: undefined, toDate: undefined };
 
-  const invalid = isFromDateAfterToDate(submitted.fromDate, submitted.toDate);
+  const isFromAfterTo = isFromDateAfterToDate(submitted.fromDate, submitted.toDate);
   const searchQuery = writeSearchQuery(submitted);
 
-  expect(invalid).toBe(false);
+  expect(isFromAfterTo).toBe(false);
   expect(searchQuery).toBe("cats");
 });
 
