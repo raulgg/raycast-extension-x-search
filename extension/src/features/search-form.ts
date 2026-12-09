@@ -1,7 +1,7 @@
 import { parseCalendarDay } from "./calendar-day";
 import { NOT_A_WHOLE_NUMBER } from "./failure-messages";
-import { ANY_LANGUAGE, isLanguageCode, type LanguageCode } from "./languages";
-import { isFilterMode, type FilterMode, type SearchConditions } from "./search-conditions";
+import { ANY_LANGUAGE, parseLanguageCode } from "./languages";
+import { parseFilterMode, type FilterMode, type SearchConditions } from "./search-conditions";
 import { parseWholeNumberText } from "./whole-number";
 import { splitListItems, splitWords } from "./word-lists";
 
@@ -36,10 +36,6 @@ function readDraftDay(value: unknown): Date | null {
   return null;
 }
 
-export function parseFilterMode(value: unknown): FilterMode {
-  return isFilterMode(value) ? value : "include";
-}
-
 export function restoreAdvancedSearchValues(draft: AdvancedSearchDraft = {}): AdvancedSearchValues {
   return {
     allWords: readDraftText(draft.allWords),
@@ -65,10 +61,6 @@ export function validateMinimumCountText(value: string | undefined): string | un
   if (value === undefined || value === "") return undefined;
   if (parseWholeNumberText(value) === null) return NOT_A_WHOLE_NUMBER;
   return undefined;
-}
-
-function parseLanguageCode(language: string): LanguageCode | null {
-  return isLanguageCode(language) ? language : null;
 }
 
 /** Never fails: text that is not a whole number, and a language that is not a language code, become no search condition. */
