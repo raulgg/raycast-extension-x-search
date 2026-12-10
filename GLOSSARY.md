@@ -49,8 +49,12 @@ What Raycast AI calls when an extension user mentions `@x-search` in AI Chat or 
 _Avoid_: AI command, AI function, plugin, skill
 
 **Search destination**:
-Where the AI tool sends the search it builds: the preferred browser, which opens the search link, or Advanced Search, which opens with its fields filled in. The extension user names it in the request. When the request names none, the search goes to the preferred browser.
+Where the AI tool sends the search it builds: the preferred browser, which opens the search link; Advanced Search, which opens with its fields filled in; or Link in reply, which opens nothing. The extension user names it in the request. When the request names none, the search goes to the preferred browser.
 _Avoid_: action, mode, target, output, delivery
+
+**Link in reply**:
+The search destination where the AI tool gives the search link and search query in its reply and opens nothing.
+_Avoid_: show only, preview, dry run
 
 **Extension user**:
 A person who uses X Search in Raycast.
