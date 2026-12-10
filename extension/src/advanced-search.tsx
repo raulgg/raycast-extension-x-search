@@ -8,10 +8,10 @@ import {
   WordsSection,
 } from "./components/form-sections";
 import { SearchActions } from "./components/search-actions";
+import { chooseInitialAdvancedSearchValues } from "./features/advanced-search-launch-context";
 import { describeSearchProblem, NOTHING_TO_SEARCH, SEARCH_LINK_DID_NOT_OPEN } from "./features/failure-messages";
 import {
   convertFormToSearchConditions,
-  restoreAdvancedSearchValues,
   validateMinimumCountText,
   type AdvancedSearchDraft,
   type AdvancedSearchValues,
@@ -42,7 +42,9 @@ async function openSearchFromForm(values: AdvancedSearchValues, resultsTab: Resu
   return true;
 }
 
-export default function AdvancedSearchCommand(props: LaunchProps<{ draftValues: AdvancedSearchDraft }>) {
+export default function AdvancedSearchCommand(
+  props: LaunchProps<{ draftValues: AdvancedSearchDraft; launchContext: Record<string, unknown> }>,
+) {
   const preferredTab = readPreferredTab();
   // useForm's onSubmit cannot learn which results tab was chosen, so it only reports valid fields.
   const {
@@ -50,7 +52,7 @@ export default function AdvancedSearchCommand(props: LaunchProps<{ draftValues: 
     itemProps,
     values,
   } = useForm<AdvancedSearchValues>({
-    initialValues: restoreAdvancedSearchValues(props.draftValues),
+    initialValues: chooseInitialAdvancedSearchValues(props.launchContext, props.draftValues),
     validation: {
       minReplies: validateMinimumCountText,
       minLikes: validateMinimumCountText,
