@@ -15,7 +15,7 @@ export type AdvancedSearchLaunchContext = {
  * Returns null when the launch context holds no search link request. Its fields need no more checks,
  * because convertRequestToSearchConditions never fails on runtime input.
  */
-export function findSearchLinkRequestInLaunchContext(launchContext: unknown): SearchLinkRequest | null {
+function findSearchLinkRequestInLaunchContext(launchContext: unknown): SearchLinkRequest | null {
   if (!isPlainObject(launchContext)) return null;
   const { searchLinkRequest } = launchContext;
   return isPlainObject(searchLinkRequest) ? searchLinkRequest : null;

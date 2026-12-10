@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { buildSearchConditions } from "../search-conditions";
 import {
   convertFormToSearchConditions,
   convertSearchConditionsToAdvancedSearchValues,
@@ -6,7 +7,6 @@ import {
   validateMinimumCountText,
   type AdvancedSearchValues,
 } from "@/features/search-form";
-import { convertRequestToSearchConditions, type SearchLinkRequest } from "@/features/search-link-request";
 import { findProblemsInSearchConditions } from "@/features/search-problems";
 import { writeSearchQuery } from "@/features/search-query";
 
@@ -171,31 +171,31 @@ test.each([
   expect(searchQuery).toBe(expected);
 });
 
-test("writes the same search query after a search link request round-trips through Advanced Search values", () => {
-  const request: SearchLinkRequest = {
+test("gives back the same search conditions after they round-trip through Advanced Search values", () => {
+  const conditions = buildSearchConditions({
     allWords: ["launch", "OR", "release"],
     exactPhrase: "AI agents",
     anyWords: ["cats", "dogs"],
     noneWords: ["spam"],
     hashtags: ["raycast", "#macOS"],
-    requestedLanguage: "es",
-    fromAccounts: ["raycast,vercel"],
-    toAccounts: ["@vercel", "nextjs"],
+    language: "es",
+    fromAccounts: ["raycast", "vercel"],
+    toAccounts: ["vercel", "nextjs"],
     mentionedAccounts: ["x"],
     replies: "only",
     links: "exclude",
     minReplies: 3,
     minLikes: 100,
     minReposts: 0,
-    fromDate: "2026-11-01",
-    toDate: "2026-12-01",
-  };
+    fromDate: new Date(2026, 10, 1),
+    toDate: new Date(2026, 11, 1),
+  });
 
-  const requestConditions = convertRequestToSearchConditions(request);
-  const values = convertSearchConditionsToAdvancedSearchValues(requestConditions);
-  const formConditions = convertFormToSearchConditions(values);
+  const values = convertSearchConditionsToAdvancedSearchValues(conditions);
+  const roundTripConditions = convertFormToSearchConditions(values);
 
-  expect(writeSearchQuery(formConditions)).toBe(
+  expect(roundTripConditions).toEqual(conditions);
+  expect(writeSearchQuery(roundTripConditions)).toBe(
     '(launch OR release) "AI agents" (cats OR dogs) -spam (#raycast OR #macOS) (from:raycast OR from:vercel) (to:vercel OR to:nextjs) @x min_replies:3 min_faves:100 lang:es until:2026-12-02 since:2026-11-01 filter:replies -filter:links',
   );
 });
