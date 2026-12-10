@@ -7,7 +7,7 @@ test("fills Advanced Search from the search link request in the launch context",
   const launchContext = {
     searchLinkRequest: {
       allWords: ["launch", "AI"],
-      fromAccounts: ["raycast", "vercel"],
+      fromAccounts: ["raycast,vercel"],
       requestedLanguage: "en",
       replies: "exclude",
       minLikes: 100,
