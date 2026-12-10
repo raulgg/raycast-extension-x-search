@@ -1,5 +1,6 @@
 import { FILTER_MODES } from "./search-conditions";
 import { RESULTS_TABS } from "./search-link";
+import { type SearchLinkRequest } from "./search-link-request";
 import { type SearchProblem } from "./search-problems";
 
 export const NOTHING_TO_SEARCH = "Add something to search";
@@ -25,6 +26,27 @@ export function describeSearchProblem(problem: SearchProblem): string {
       return `Use ${joinAsAlternatives(FILTER_MODES)}`;
     case "unknownResultsTab":
       return `Use ${joinAsAlternatives(RESULTS_TABS)}`;
+  }
+}
+
+/** Starts with the search link request field to fix, such as "minLikes: Use a whole number", because Raycast AI sees those names, not form labels. */
+export function describeSearchProblemWithField(problem: SearchProblem): string {
+  return `${findRequestFieldName(problem)}: ${describeSearchProblem(problem)}`;
+}
+
+/** The search link request field that fixes each kind of search problem. A new kind without a field fails the build. */
+function findRequestFieldName(problem: SearchProblem): keyof SearchLinkRequest {
+  switch (problem.kind) {
+    case "fromDateAfterToDate":
+      return "fromDate";
+    case "notWholeNumber":
+    case "notCalendarDay":
+    case "unknownFilterMode":
+      return problem.field;
+    case "unknownLanguage":
+      return "requestedLanguage";
+    case "unknownResultsTab":
+      return "requestedResultsTab";
   }
 }
 

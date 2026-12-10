@@ -8,6 +8,11 @@ export function isFilterMode(value: unknown): value is FilterMode {
   return FILTER_MODES.some((mode) => mode === value);
 }
 
+/** Returns "include", the default filter mode, for any value that is not a filter mode. */
+export function parseFilterMode(value: unknown): FilterMode {
+  return isFilterMode(value) ? value : "include";
+}
+
 /** What a post must meet to be found. Each search condition writes one query part. */
 export type SearchConditions = {
   allWords: string[];
