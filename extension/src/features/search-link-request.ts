@@ -24,7 +24,7 @@ export type SearchLinkRequest = {
   fromAccounts?: string[];
   /** Account names the posts reply to, without a leading @ sign. */
   toAccounts?: string[];
-  /** Account names the posts mention, without a leading @ sign. Leave it empty unless the request writes an @ sign before the name or calls it an account. Put topics and product names in allWords: "posts mentioning AI agents" → allWords ["AI", "agents"]. */
+  /** Account names the posts mention, without a leading @ sign. Leave it empty unless the request writes an @ sign before the name or calls it an account. Put topics and product names in allWords: "posts mentioning Tailwind CSS" → allWords ["Tailwind", "CSS"]. */
   mentionedAccounts?: string[];
   /** "include" keeps replies with other posts, "only" keeps only replies, "exclude" keeps only original posts. Defaults to "include". */
   replies?: FilterMode;
@@ -44,7 +44,7 @@ export type SearchLinkRequest = {
   requestedResultsTab?: ResultsTab;
   /** Leave it out unless the request says where the search goes; the search link then opens in the extension user's preferred browser.
    * "advanced-search": "set up an advanced search", "let me edit it", "open it in Advanced Search".
-   * "link-in-reply", only when the request says not to open the search, because every reply already gives the search link: "link inline", "link in chat", "show in reply", "just the link", "don't open it", "do not open". */
+   * "link-in-reply", only when the request asks for the link in the reply instead of opening the search; asking for a search link is not enough: "link inline", "link in chat", "show in reply", "just the link", "don't open it", "do not open". */
   requestedDestination?: SearchDestination;
 };
 
