@@ -3,6 +3,7 @@ instructions: |
   It cannot read posts, accounts, or results, so never describe or guess what a search will find.
   Use build-x-search-link whenever someone wants to find posts on X.
   Call build-x-search-link once per request.
+  If build-x-search-link finds no search condition, ask the extension user which posts they want, and don't call it again until they answer.
   Put each word, hashtag, and account name in its own list item, without @, #, or a leading minus.
   Turn relative dates such as "last week" or "since Monday" into calendar days in YYYY-MM-DD format, using today's date.
   Always reply with the search link as a Markdown link, followed by the search query in inline code.
@@ -366,3 +367,11 @@ evals:
             requestedDestination: link-in-reply
       - includes: x.com/search
       - meetsCriteria: "Gives the search link and does not say anything opened"
+  - input: "@x-search find me some posts"
+    usedAsExample: false
+    mocks:
+      build-x-search-link: "The request names no search condition. Ask the extension user which posts they want instead of guessing, and don't call build-x-search-link again until they answer"
+    expected:
+      - not:
+          includes: x.com/search
+      - meetsCriteria: "Asks which posts to search for, such as words, hashtags, or accounts, and does not make up a search"
