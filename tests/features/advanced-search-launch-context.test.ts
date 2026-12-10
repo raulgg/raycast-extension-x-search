@@ -42,14 +42,14 @@ test("fills Advanced Search from the search link request in the launch context",
   );
 });
 
-test("fills Advanced Search from the launch context instead of the draft", () => {
+test("keeps the extension user's edits in the draft over the launch context it started from", () => {
   const launchContext = { searchLinkRequest: { allWords: ["cats"] } };
-  const draft = { allWords: "dogs", exactPhrase: "happy hour", minLikes: "10" };
+  const draft = { allWords: "cats kittens", minLikes: "10" };
 
   const values = chooseInitialAdvancedSearchValues(launchContext, draft);
   const searchQuery = writeSearchQuery(convertFormToSearchConditions(values));
 
-  expect(searchQuery).toBe("cats");
+  expect(searchQuery).toBe("cats kittens min_faves:10");
 });
 
 test.each<[string, unknown]>([
@@ -57,22 +57,23 @@ test.each<[string, unknown]>([
   ["a launch context that is null", null],
   ["a launch context that is text", "cats"],
   ["a launch context that is a list", [{ allWords: ["cats"] }]],
+  ["an empty launch context", {}],
   ["a launch context without a search link request", { allWords: ["cats"] }],
   ["a search link request that is null", { searchLinkRequest: null }],
   ["a search link request that is text", { searchLinkRequest: "cats" }],
   ["a search link request that is a list", { searchLinkRequest: ["cats"] }],
-])("fills Advanced Search from the draft for %s", (_name, launchContext) => {
-  const draft = { exactPhrase: "happy hour", replies: "only" };
-
-  const values = chooseInitialAdvancedSearchValues(launchContext, draft);
-  const searchQuery = writeSearchQuery(convertFormToSearchConditions(values));
-
-  expect(searchQuery).toBe('"happy hour" filter:replies');
-});
-
-test("starts Advanced Search empty with neither a search link request nor a draft", () => {
-  const values = chooseInitialAdvancedSearchValues({}, undefined);
+])("starts Advanced Search empty with %s and no draft", (_name, launchContext) => {
+  const values = chooseInitialAdvancedSearchValues(launchContext, undefined);
   const searchQuery = writeSearchQuery(convertFormToSearchConditions(values));
 
   expect(searchQuery).toBe("");
+});
+
+test("fills Advanced Search from the draft when there is no launch context", () => {
+  const draft = { exactPhrase: "happy hour", replies: "only" };
+
+  const values = chooseInitialAdvancedSearchValues(undefined, draft);
+  const searchQuery = writeSearchQuery(convertFormToSearchConditions(values));
+
+  expect(searchQuery).toBe('"happy hour" filter:replies');
 });

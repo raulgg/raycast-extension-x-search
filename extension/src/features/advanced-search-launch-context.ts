@@ -21,13 +21,17 @@ function findSearchLinkRequestInLaunchContext(launchContext: unknown): SearchLin
   return isPlainObject(searchLinkRequest) ? searchLinkRequest : null;
 }
 
-/** A launch context with a search link request wins over the draft, because it is newer and explicit. */
+/**
+ * The draft wins over the launch context: Raycast passes a draft only when the extension user opens it,
+ * and it holds their edits to any search link request the form started from.
+ */
 export function chooseInitialAdvancedSearchValues(
   launchContext: unknown,
   draft: AdvancedSearchDraft | undefined,
 ): AdvancedSearchValues {
+  if (draft !== undefined) return restoreAdvancedSearchValues(draft);
   const searchLinkRequest = findSearchLinkRequestInLaunchContext(launchContext);
-  if (searchLinkRequest === null) return restoreAdvancedSearchValues(draft);
+  if (searchLinkRequest === null) return restoreAdvancedSearchValues();
   return convertSearchConditionsToAdvancedSearchValues(convertRequestToSearchConditions(searchLinkRequest));
 }
 
