@@ -5,6 +5,10 @@ import { type SearchProblem } from "./search-problems";
 
 export const NOTHING_TO_SEARCH = "Add something to search";
 
+/** Tells Raycast AI which search link request fields to fill in, because it cannot see the form. */
+export const NO_SEARCH_CONDITIONS_IN_REQUEST =
+  "Add at least one search condition, such as allWords, hashtags, or fromAccounts";
+
 export const SEARCH_LINK_DID_NOT_OPEN = "Could not open the search link";
 
 export const NOT_A_WHOLE_NUMBER = "Use a whole number";

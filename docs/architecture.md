@@ -1,6 +1,6 @@
 # Architecture
 
-X Search writes a search query, builds the search link, and opens it on x.com. It does not fetch posts or sign in to X.
+X Search writes a search query, builds the search link, and opens it on x.com, and the AI tool also gives it to Raycast AI. It does not fetch posts or sign in to X.
 
 ## Repository layout
 
@@ -14,7 +14,8 @@ X Search writes a search query, builds the search link, and opens it on x.com. I
 
 ```mermaid
 flowchart TD
-  Entry["Entrypoints<br/>one per command"]
+  Entry["Entrypoints: src/*.tsx<br/>one per command"]
+  Tools["Entrypoints: src/tools/*.ts<br/>one per AI tool"]
   Components["components/<br/>Raycast UI"]
   Lib["lib/<br/>Raycast calls outside the UI"]
   Features["features/<br/>plain TypeScript rules"]
@@ -23,14 +24,17 @@ flowchart TD
   Entry --> Components
   Entry --> Lib
   Entry --> Features
+  Tools --> Lib
+  Tools --> Features
   Components --> Features
   Lib --> Features
   Entry -.-> Raycast
+  Tools -.-> Raycast
   Components -.-> Raycast
   Lib -.-> Raycast
 ```
 
-- **Entrypoints** (`src/*.tsx`) each wire one command and own its failure feedback.
+- **Entrypoints** (`src/*.tsx` and `src/tools/*.ts`) each wire one command or AI tool and own its failure feedback.
 - **`components/`** renders the parts of a command's UI.
 - **`lib/`** wraps the Raycast calls that are not UI, such as preferences and opening links.
 - **`features/`** decides what each search contains. The tests cover it.
