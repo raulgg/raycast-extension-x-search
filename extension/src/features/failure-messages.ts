@@ -6,9 +6,9 @@ import { type SearchProblem } from "./search-problems";
 
 export const NOTHING_TO_SEARCH = "Add something to search";
 
-/** Tells Raycast AI which search link request fields to fill in, because it cannot see the form. */
+/** Tells Raycast AI which search link request fields to fill. Whether to ask the extension user instead is an instruction in ai.yaml. */
 export const NO_SEARCH_CONDITIONS_IN_REQUEST =
-  "Add at least one search condition, such as allWords, hashtags, or fromAccounts";
+  "No search condition reached the search query. Put what the request asks to find in fields such as allWords, hashtags, or fromAccounts";
 
 export const SEARCH_LINK_DID_NOT_OPEN = "Could not open the search link";
 

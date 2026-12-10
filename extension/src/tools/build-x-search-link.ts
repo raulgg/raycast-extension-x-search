@@ -21,7 +21,7 @@ type SearchLinkReport = BuiltSearch & { openedDestination: OpenableSearchDestina
 /** A search that builds, with the results tab and the search destination the request resolves to. */
 type RequestedSearch = { builtSearch: BuiltSearch; resultsTab: ResultsTab; searchDestination: SearchDestination };
 
-/** A requested search, or the copy that tells Raycast AI what to fix. */
+/** A requested search, or the failure copy for Raycast AI. */
 type SearchBuildResult = RequestedSearch | { failureMessage: string };
 
 const OPEN_SEARCH_QUESTION = "Open this search on x.com?";
@@ -91,7 +91,7 @@ function describeSearchProblemsForRaycastAi(problems: SearchProblem[]): string {
   return problems.map(describeSearchProblemWithField).join("; ");
 }
 
-/** Throws the failure copy, so Raycast AI gets a failed tool call it can fix and retry. */
+/** Throws the failure copy, so Raycast AI gets a failed tool call. */
 function buildRequestedSearchOrThrow(input: Input): RequestedSearch {
   const searchBuildResult = buildRequestedSearch(input);
   if ("failureMessage" in searchBuildResult) throw new Error(searchBuildResult.failureMessage);

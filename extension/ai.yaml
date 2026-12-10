@@ -5,7 +5,8 @@ instructions: |
   Call build-x-search-link once per request.
   Put each word, hashtag, and account name in its own list item, without @, #, or a leading minus.
   Turn relative dates such as "last week" or "since Monday" into calendar days in YYYY-MM-DD format, using today's date.
-  Always reply with the search link as a Markdown link, followed by the search query in inline code.
+  When build-x-search-link builds a search, always reply with the search link as a Markdown link, followed by the search query in inline code.
+  If build-x-search-link reports that no search condition reached the search query and the request names no posts to find, ask the extension user which posts they want instead of guessing, and don't call it again until they answer.
   Leave requestedDestination out unless the request says where the search goes. Asking for a search link is not enough for link-in-reply: the request must ask for the link in the reply instead of opening the search.
   Report what opened from openedDestination:
   - "browser": say the search opened on x.com.
@@ -366,3 +367,12 @@ evals:
             requestedDestination: link-in-reply
       - includes: x.com/search
       - meetsCriteria: "Gives the search link and does not say anything opened"
+  - input: "@x-search find me some posts"
+    usedAsExample: false
+    mocks:
+      # The real tool throws this failure copy; eval mocks can only return a value.
+      build-x-search-link: "No search condition reached the search query. Put what the request asks to find in fields such as allWords, hashtags, or fromAccounts"
+    expected:
+      - not:
+          includes: x.com/search
+      - meetsCriteria: "Asks which posts to search for, such as words, hashtags, or accounts, and does not make up a search"
