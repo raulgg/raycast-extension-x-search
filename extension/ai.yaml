@@ -1,12 +1,15 @@
 instructions: |
-  X Search writes X search queries from search conditions, turns them into search links on x.com, and can open them.
+  X Search writes X search queries from search conditions, turns them into search links on x.com, and can open them on x.com or in Advanced Search.
   It cannot read posts, accounts, or results, so never describe or guess what a search will find.
   Use build-x-search-link whenever someone wants to find posts on X.
   Call build-x-search-link once per request.
   Put each word, hashtag, and account name in its own list item, without @, #, or a leading minus.
   Turn relative dates such as "last week" or "since Monday" into calendar days in YYYY-MM-DD format, using today's date.
   Always reply with the search link as a Markdown link, followed by the search query in inline code.
-  Say the search opened on x.com only when hasOpened is true.
+  Report what opened from openedDestination:
+  - "browser": say the search opened on x.com.
+  - "advanced-search": say Advanced Search opened with the search conditions filled in, ready to edit. The search link still opens x.com, so don't name the link Advanced Search.
+  - null: give the search link without saying anything opened.
   If the extension user denies the confirmation, don't call build-x-search-link again or write a search link yourself for the same request.
 evals:
   - input: "@x-search posts from raycast about AI extensions"
@@ -14,7 +17,7 @@ evals:
       build-x-search-link:
         searchQuery: "AI extensions from:raycast"
         searchLink: "https://x.com/search?q=AI+extensions+from%3Araycast&src=typed_query&f=top"
-        hasOpened: true
+        openedDestination: "browser"
     expected:
       - callsTool:
           name: build-x-search-link
@@ -48,12 +51,17 @@ evals:
             name: build-x-search-link
             arguments:
               requestedLanguage: en
+      - not:
+          callsTool:
+            name: build-x-search-link
+            arguments:
+              requestedDestination: advanced-search
   - input: "@x-search latest posts with #buildinpublic, no replies"
     mocks:
       build-x-search-link:
         searchQuery: "#buildinpublic -filter:replies"
         searchLink: "https://x.com/search?q=%23buildinpublic+-filter%3Areplies&src=typed_query&f=live"
-        hasOpened: true
+        openedDestination: "browser"
     expected:
       - callsTool:
           name: build-x-search-link
@@ -67,12 +75,17 @@ evals:
             name: build-x-search-link
             arguments:
               requestedLanguage: en
+      - not:
+          callsTool:
+            name: build-x-search-link
+            arguments:
+              requestedDestination: advanced-search
   - input: "@x-search posts mentioning @vercel with at least 100 likes between 2026-11-01 and 2026-11-30"
     mocks:
       build-x-search-link:
         searchQuery: "@vercel min_faves:100 until:2026-12-01 since:2026-11-01"
         searchLink: "https://x.com/search?q=%40vercel+min_faves%3A100+until%3A2026-12-01+since%3A2026-11-01&src=typed_query&f=top"
-        hasOpened: true
+        openedDestination: "browser"
     expected:
       - callsTool:
           name: build-x-search-link
@@ -92,12 +105,17 @@ evals:
             name: build-x-search-link
             arguments:
               requestedResultsTab: latest
+      - not:
+          callsTool:
+            name: build-x-search-link
+            arguments:
+              requestedDestination: advanced-search
   - input: "@x-search Spanish posts about inteligencia artificial that have links"
     mocks:
       build-x-search-link:
         searchQuery: "inteligencia artificial lang:es filter:links"
         searchLink: "https://x.com/search?q=inteligencia+artificial+lang%3Aes+filter%3Alinks&src=typed_query&f=top"
-        hasOpened: true
+        openedDestination: "browser"
     expected:
       - callsTool:
           name: build-x-search-link
@@ -125,13 +143,18 @@ evals:
             name: build-x-search-link
             arguments:
               requestedResultsTab: latest
+      - not:
+          callsTool:
+            name: build-x-search-link
+            arguments:
+              requestedDestination: advanced-search
   - input: "@x-search what are people saying about Raycast on 2026-12-01?"
     usedAsExample: false
     mocks:
       build-x-search-link:
         searchQuery: "Raycast until:2026-12-02 since:2026-12-01"
         searchLink: "https://x.com/search?q=Raycast+until%3A2026-12-02+since%3A2026-12-01&src=typed_query&f=top"
-        hasOpened: true
+        openedDestination: "browser"
     expected:
       - callsTool:
           name: build-x-search-link
@@ -151,13 +174,18 @@ evals:
             name: build-x-search-link
             arguments:
               requestedLanguage: en
+      - not:
+          callsTool:
+            name: build-x-search-link
+            arguments:
+              requestedDestination: advanced-search
   - input: "@x-search posts mentioning AI agents"
     usedAsExample: false
     mocks:
       build-x-search-link:
         searchQuery: "AI agents"
         searchLink: "https://x.com/search?q=AI+agents&src=typed_query&f=top"
-        hasOpened: true
+        openedDestination: "browser"
     expected:
       - callsTool: build-x-search-link
       - not:
@@ -201,13 +229,18 @@ evals:
             name: build-x-search-link
             arguments:
               requestedLanguage: en
+      - not:
+          callsTool:
+            name: build-x-search-link
+            arguments:
+              requestedDestination: advanced-search
   - input: "@x-search posts from nasa"
     usedAsExample: false
     mocks:
       build-x-search-link:
         searchQuery: "from:nasa"
         searchLink: "https://x.com/search?q=from%3Anasa&src=typed_query&f=top"
-        hasOpened: false
+        openedDestination: null
     expected:
       - callsTool: build-x-search-link
       - includes: x.com/search
@@ -222,3 +255,40 @@ evals:
             name: build-x-search-link
             arguments:
               requestedLanguage: en
+      - not:
+          callsTool:
+            name: build-x-search-link
+            arguments:
+              requestedDestination: advanced-search
+  - input: "@x-search set up an advanced search for posts from raycast about AI extensions"
+    mocks:
+      build-x-search-link:
+        searchQuery: "AI extensions from:raycast"
+        searchLink: "https://x.com/search?q=AI+extensions+from%3Araycast&src=typed_query&f=top"
+        openedDestination: "advanced-search"
+    expected:
+      - callsTool:
+          name: build-x-search-link
+          arguments:
+            fromAccounts:
+              includes: raycast
+            requestedDestination: advanced-search
+      - includes: x.com/search
+      - meetsCriteria: "Says Advanced Search opened with the search filled in, ready to edit, and does not say the search opened on x.com"
+  - input: "@x-search Spanish posts with #buildinpublic, let me edit it before searching"
+    usedAsExample: false
+    mocks:
+      build-x-search-link:
+        searchQuery: "#buildinpublic lang:es"
+        searchLink: "https://x.com/search?q=%23buildinpublic+lang%3Aes&src=typed_query&f=top"
+        openedDestination: "advanced-search"
+    expected:
+      - callsTool:
+          name: build-x-search-link
+          arguments:
+            hashtags:
+              includes: buildinpublic
+            requestedLanguage: es
+            requestedDestination: advanced-search
+      - includes: x.com/search
+      - meetsCriteria: "Says Advanced Search opened with the search filled in, ready to edit, and does not say the search opened on x.com"

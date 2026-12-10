@@ -1,5 +1,6 @@
 import { type Tool } from "@raycast/api";
 import { describeSearchProblemWithField, NO_SEARCH_CONDITIONS_IN_REQUEST } from "../features/failure-messages";
+import { type SearchDestination } from "../features/search-destination";
 import { buildSearch, RESULTS_TAB_TITLES, type BuiltSearch, type ResultsTab } from "../features/search-link";
 import {
   convertRequestToSearchConditions,
@@ -8,34 +9,42 @@ import {
 } from "../features/search-link-request";
 import { findProblemsInSearchConditions, type SearchProblem } from "../features/search-problems";
 import { writeSearchQuery } from "../features/search-query";
+import { openAdvancedSearch } from "../lib/open-advanced-search";
 import { openSearchLink } from "../lib/open-search-link";
 import { readPreferredTab } from "../lib/preferences";
 
 type Input = SearchLinkRequest;
 
-/** What the AI tool reports to Raycast AI: the built search, and whether it opened on x.com. */
-type BuiltSearchReport = BuiltSearch & { hasOpened: boolean };
+/** What the AI tool reports to Raycast AI: the built search, and the search destination that opened, or null when nothing opened. */
+type SearchLinkReport = BuiltSearch & { openedDestination: SearchDestination | null };
 
-/** A built search and its results tab, or the copy that tells Raycast AI what to fix. */
-type SearchBuildResult = { builtSearch: BuiltSearch; resultsTab: ResultsTab } | { failureMessage: string };
+/** A search that builds, with the results tab and the search destination the request resolves to. */
+type RequestedSearch = { builtSearch: BuiltSearch; resultsTab: ResultsTab; searchDestination: SearchDestination };
+
+/** A requested search, or the copy that tells Raycast AI what to fix. */
+type SearchBuildResult = RequestedSearch | { failureMessage: string };
 
 const OPEN_SEARCH_QUESTION = "Open this search on x.com?";
 
 /**
- * Turn a description of the posts you want into an X search query and a search link, then open it on x.com.
- * Most requests name only search conditions: leave requestedResultsTab and requestedLanguage out unless the request names a results tab or a language.
- * hasOpened is true only when the search opened. It doesn't read posts.
+ * Turn a description of the posts you want into an X search query and a search link, then open it on x.com, or open Advanced Search with the search filled in.
+ * Most requests name only search conditions: leave requestedResultsTab, requestedLanguage, and requestedDestination out unless the request names a results tab, a language, or where the search goes.
+ * openedDestination is the search destination that opened, or null when nothing opened. It doesn't read posts.
  */
-export default async function buildAndOpenRequestedSearch(input: Input): Promise<BuiltSearchReport> {
-  const builtSearch = buildRequestedSearchOrThrow(input);
-  const hasOpened = await openSearchLink(builtSearch.searchLink);
-  return { ...builtSearch, hasOpened };
+export default async function fulfillSearchLinkRequest(input: Input): Promise<SearchLinkReport> {
+  const { builtSearch, searchDestination } = buildRequestedSearchOrThrow(input);
+  const openedDestination = await sendSearchToDestination(builtSearch, searchDestination, input);
+  return { ...builtSearch, openedDestination };
 }
 
-/** Asks only for a search that builds, so search problems reach Raycast AI as a failed tool call. Raycast's tool permissions decide whether the card shows. */
+/**
+ * Asks only before opening a search that builds in the preferred browser, so search problems reach Raycast AI as a failed tool call.
+ * Advanced Search opens without asking, because the extension user still chooses whether to search. Raycast's tool permissions decide whether the card shows.
+ */
 export const confirmation: Tool.Confirmation<Input> = async (input) => {
   const searchBuildResult = buildRequestedSearch(input);
   if ("failureMessage" in searchBuildResult) return undefined;
+  if (searchBuildResult.searchDestination !== "browser") return undefined;
   return {
     message: OPEN_SEARCH_QUESTION,
     info: [
@@ -45,7 +54,25 @@ export const confirmation: Tool.Confirmation<Input> = async (input) => {
   };
 };
 
-/** Converts the request, finds its search problems, writes the search query, and builds the search link. */
+/** Opens the search in its search destination. Returns the search destination that opened, or null when nothing opened. */
+async function sendSearchToDestination(
+  builtSearch: BuiltSearch,
+  searchDestination: SearchDestination,
+  request: Input,
+): Promise<SearchDestination | null> {
+  switch (searchDestination) {
+    case "browser": {
+      const hasOpenedSearchLink = await openSearchLink(builtSearch.searchLink);
+      return hasOpenedSearchLink ? "browser" : null;
+    }
+    case "advanced-search": {
+      const hasOpenedAdvancedSearch = await openAdvancedSearch({ searchLinkRequest: request });
+      return hasOpenedAdvancedSearch ? "advanced-search" : null;
+    }
+  }
+}
+
+/** Converts the request, finds its search problems, writes the search query, builds the search link, and resolves the search destination. */
 function buildRequestedSearch(input: Input): SearchBuildResult {
   const conditions = convertRequestToSearchConditions(input);
   const problems = [...findProblemsInSearchLinkRequest(input), ...findProblemsInSearchConditions(conditions)];
@@ -53,7 +80,8 @@ function buildRequestedSearch(input: Input): SearchBuildResult {
   const resultsTab = input.requestedResultsTab ?? readPreferredTab();
   const builtSearch = buildSearch(writeSearchQuery(conditions), resultsTab);
   if (builtSearch === null) return { failureMessage: NO_SEARCH_CONDITIONS_IN_REQUEST };
-  return { builtSearch, resultsTab };
+  const searchDestination = input.requestedDestination ?? "browser";
+  return { builtSearch, resultsTab, searchDestination };
 }
 
 /** Joins every search problem into one message, so Raycast AI can fix them all in one retry. */
@@ -62,8 +90,8 @@ function describeSearchProblemsForRaycastAi(problems: SearchProblem[]): string {
 }
 
 /** Throws the failure copy, so Raycast AI gets a failed tool call it can fix and retry. */
-function buildRequestedSearchOrThrow(input: Input): BuiltSearch {
+function buildRequestedSearchOrThrow(input: Input): RequestedSearch {
   const searchBuildResult = buildRequestedSearch(input);
   if ("failureMessage" in searchBuildResult) throw new Error(searchBuildResult.failureMessage);
-  return searchBuildResult.builtSearch;
+  return searchBuildResult;
 }

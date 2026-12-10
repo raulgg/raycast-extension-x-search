@@ -14,7 +14,8 @@ export type SearchProblem =
   | { kind: "notCalendarDay"; field: CalendarDayField }
   | { kind: "unknownLanguage" }
   | { kind: "unknownFilterMode"; field: FilterField }
-  | { kind: "unknownResultsTab" };
+  | { kind: "unknownResultsTab" }
+  | { kind: "unknownSearchDestination" };
 
 /** Lists the search problems that involve more than one search condition. */
 export function findProblemsInSearchConditions({ fromDate, toDate }: SearchConditions): SearchProblem[] {

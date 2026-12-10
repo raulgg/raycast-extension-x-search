@@ -1,6 +1,7 @@
 import { parseCalendarDay } from "./calendar-day";
 import { ANY_LANGUAGE, isLanguageCode, parseLanguageCode } from "./languages";
 import { isFilterMode, parseFilterMode, type FilterMode, type SearchConditions } from "./search-conditions";
+import { isSearchDestination, type SearchDestination } from "./search-destination";
 import { isResultsTab, type ResultsTab } from "./search-link";
 import { type CalendarDayField, type FilterField, type MinimumCountField, type SearchProblem } from "./search-problems";
 import { splitListItems, splitWords } from "./word-lists";
@@ -41,6 +42,9 @@ export type SearchLinkRequest = {
   toDate?: string;
   /** Leave it out unless the request names a results tab; the extension user's preferred tab is used then. When it does: "latest", "newest", or "most recent" → "latest"; "top", "popular", or "best" → "top"; "people" or "the People tab" → "people"; "photos", "videos", or "media" → "media"; "lists" → "lists". */
   requestedResultsTab?: ResultsTab;
+  /** Leave it out unless the request says where the search goes; the search link then opens in the extension user's preferred browser.
+   * "advanced-search": "set up an advanced search", "let me edit it", "open it in Advanced Search". */
+  requestedDestination?: SearchDestination;
 };
 
 const FILTER_FIELDS: readonly FilterField[] = ["replies", "links"];
@@ -59,6 +63,7 @@ export function findProblemsInSearchLinkRequest(request: SearchLinkRequest): Sea
     ...MINIMUM_COUNT_FIELDS.map((field) => findNotWholeNumber(request[field], field)),
     ...CALENDAR_DAY_FIELDS.map((field) => findNotCalendarDay(request[field], field)),
     findUnknownResultsTab(request.requestedResultsTab),
+    findUnknownSearchDestination(request.requestedDestination),
   ];
   return problems.filter((problem) => problem !== null);
 }
@@ -86,6 +91,11 @@ function findNotCalendarDay(day: string | undefined, field: CalendarDayField): S
 function findUnknownResultsTab(resultsTab: ResultsTab | undefined): SearchProblem | null {
   if (isMissing(resultsTab) || isResultsTab(resultsTab)) return null;
   return { kind: "unknownResultsTab" };
+}
+
+function findUnknownSearchDestination(destination: SearchDestination | undefined): SearchProblem | null {
+  if (isMissing(destination) || isSearchDestination(destination)) return null;
+  return { kind: "unknownSearchDestination" };
 }
 
 /**

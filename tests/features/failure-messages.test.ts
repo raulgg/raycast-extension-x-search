@@ -9,6 +9,7 @@ test.each<{ problem: SearchProblem; field: string }>([
   { problem: { kind: "unknownLanguage" }, field: "requestedLanguage" },
   { problem: { kind: "unknownFilterMode", field: "links" }, field: "links" },
   { problem: { kind: "unknownResultsTab" }, field: "requestedResultsTab" },
+  { problem: { kind: "unknownSearchDestination" }, field: "requestedDestination" },
 ])("starts the description of $problem.kind with the request field $field", ({ problem, field }) => {
   const description = describeSearchProblemWithField(problem);
 
