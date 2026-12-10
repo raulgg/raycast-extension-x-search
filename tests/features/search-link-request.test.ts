@@ -30,6 +30,7 @@ test("writes the search query for a request with every field", () => {
     fromDate: "2026-11-01",
     toDate: "2026-12-01",
     requestedResultsTab: "latest",
+    requestedDestination: "advanced-search",
   };
 
   const problems = findProblemsInSearchLinkRequest(request);
@@ -64,6 +65,7 @@ test("treats fields sent as null as missing", () => {
     fromDate: null,
     toDate: null,
     requestedResultsTab: null,
+    requestedDestination: null,
   });
 
   const problems = findProblemsInSearchLinkRequest(request);
@@ -148,6 +150,11 @@ test.each([
     request: { requestedResultsTab: "for-you" },
     problem: { kind: "unknownResultsTab" },
   },
+  {
+    name: "an unknown search destination",
+    request: { requestedDestination: "email" },
+    problem: { kind: "unknownSearchDestination" },
+  },
 ])("finds $name", ({ request, problem }) => {
   const problems = findProblemsInSearchLinkRequest(castToSearchLinkRequest(request));
 
@@ -156,6 +163,7 @@ test.each([
 
 test("finds every search problem in field order", () => {
   const request = castToSearchLinkRequest({
+    requestedDestination: "email",
     requestedResultsTab: "for-you",
     toDate: "12/01/2026",
     minLikes: -1,
@@ -171,5 +179,6 @@ test("finds every search problem in field order", () => {
     { kind: "notWholeNumber", field: "minLikes" },
     { kind: "notCalendarDay", field: "toDate" },
     { kind: "unknownResultsTab" },
+    { kind: "unknownSearchDestination" },
   ]);
 });

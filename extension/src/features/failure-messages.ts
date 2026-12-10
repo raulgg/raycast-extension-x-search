@@ -1,4 +1,5 @@
 import { FILTER_MODES } from "./search-conditions";
+import { SEARCH_DESTINATIONS } from "./search-destination";
 import { RESULTS_TABS } from "./search-link";
 import { type SearchLinkRequest } from "./search-link-request";
 import { type SearchProblem } from "./search-problems";
@@ -30,6 +31,8 @@ export function describeSearchProblem(problem: SearchProblem): string {
       return `Use ${joinAsAlternatives(FILTER_MODES)}`;
     case "unknownResultsTab":
       return `Use ${joinAsAlternatives(RESULTS_TABS)}`;
+    case "unknownSearchDestination":
+      return `Use ${joinAsAlternatives(SEARCH_DESTINATIONS)}`;
   }
 }
 
@@ -51,6 +54,8 @@ function findRequestFieldName(problem: SearchProblem): keyof SearchLinkRequest {
       return "requestedLanguage";
     case "unknownResultsTab":
       return "requestedResultsTab";
+    case "unknownSearchDestination":
+      return "requestedDestination";
   }
 }
 

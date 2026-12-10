@@ -63,7 +63,7 @@
     {
       "name": "build-x-search-link",
       "title": "Build X Search Link",
-      "description": "Turn a description of the posts you want into an X search query and a search link, then open it on x.com. It doesn't read posts."
+      "description": "Turn a description of the posts you want into an X search query and a search link, then open it on x.com, or open Advanced Search with the search filled in. It doesn't read posts."
     }
   ],
   "preferences": [
