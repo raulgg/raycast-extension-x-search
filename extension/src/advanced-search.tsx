@@ -43,7 +43,7 @@ async function openSearchFromForm(values: AdvancedSearchValues, resultsTab: Resu
 }
 
 export default function AdvancedSearchCommand(
-  props: LaunchProps<{ draftValues: AdvancedSearchDraft; launchContext: Record<string, unknown> }>,
+  props: LaunchProps<{ draftValues: AdvancedSearchDraft; launchContext?: Record<string, unknown> }>,
 ) {
   const preferredTab = readPreferredTab();
   // useForm's onSubmit cannot learn which results tab was chosen, so it only reports valid fields.
