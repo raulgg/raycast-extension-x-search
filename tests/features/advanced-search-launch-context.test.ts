@@ -72,7 +72,6 @@ test.each<[string, unknown]>([
 
 test("starts Advanced Search empty with neither a search link request nor a draft", () => {
   const values = chooseInitialAdvancedSearchValues({}, undefined);
-
   const searchQuery = writeSearchQuery(convertFormToSearchConditions(values));
 
   expect(searchQuery).toBe("");

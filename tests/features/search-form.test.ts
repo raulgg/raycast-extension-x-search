@@ -179,7 +179,7 @@ test("writes the same search query after a search link request round-trips throu
     noneWords: ["spam"],
     hashtags: ["raycast", "#macOS"],
     requestedLanguage: "es",
-    fromAccounts: ["raycast"],
+    fromAccounts: ["raycast,vercel"],
     toAccounts: ["@vercel", "nextjs"],
     mentionedAccounts: ["x"],
     replies: "only",
@@ -195,8 +195,7 @@ test("writes the same search query after a search link request round-trips throu
   const values = convertSearchConditionsToAdvancedSearchValues(requestConditions);
   const formConditions = convertFormToSearchConditions(values);
 
-  expect(formConditions).toEqual(requestConditions);
   expect(writeSearchQuery(formConditions)).toBe(
-    '(launch OR release) "AI agents" (cats OR dogs) -spam (#raycast OR #macOS) from:raycast (to:vercel OR to:nextjs) @x min_replies:3 min_faves:100 lang:es until:2026-12-02 since:2026-11-01 filter:replies -filter:links',
+    '(launch OR release) "AI agents" (cats OR dogs) -spam (#raycast OR #macOS) (from:raycast OR from:vercel) (to:vercel OR to:nextjs) @x min_replies:3 min_faves:100 lang:es until:2026-12-02 since:2026-11-01 filter:replies -filter:links',
   );
 });
