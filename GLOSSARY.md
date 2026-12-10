@@ -45,8 +45,12 @@ The web browser set in the extension preferences. A search opens in it. With non
 _Avoid_: default browser, browser preference
 
 **AI tool**:
-What Raycast AI calls when an extension user mentions `@x-search` in AI Chat or Quick AI. X Search's AI tool writes a search query from search conditions and opens its search link. It does not read posts.
+What Raycast AI calls when an extension user mentions `@x-search` in AI Chat or Quick AI. X Search's AI tool writes a search query from search conditions, builds its search link, and sends the search to a search destination. It does not read posts.
 _Avoid_: AI command, AI function, plugin, skill
+
+**Search destination**:
+Where the AI tool sends the search it builds: the preferred browser, which opens the search link, or Advanced Search, which opens with its fields filled in. The extension user names it in the request. When the request names none, the search goes to the preferred browser.
+_Avoid_: action, mode, target, output, delivery
 
 **Extension user**:
 A person who uses X Search in Raycast.
