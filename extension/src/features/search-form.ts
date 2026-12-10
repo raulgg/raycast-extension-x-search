@@ -1,10 +1,8 @@
 import { parseCalendarDay } from "./calendar-day";
-import { ANY_LANGUAGE } from "./languages";
-import { parseWholeNumberDigits } from "./whole-number";
-
-export const FILTER_MODES = ["include", "only", "exclude"] as const;
-
-export type FilterMode = (typeof FILTER_MODES)[number];
+import { ANY_LANGUAGE, isLanguageCode, type LanguageCode } from "./languages";
+import { isFilterMode, type FilterMode, type SearchConditions } from "./search-conditions";
+import { parseWholeNumberText } from "./whole-number";
+import { splitListItems, splitWords } from "./word-lists";
 
 export type AdvancedSearchValues = {
   allWords: string;
@@ -37,10 +35,6 @@ function readDraftDay(value: unknown): Date | null {
   return null;
 }
 
-function isFilterMode(value: unknown): value is FilterMode {
-  return FILTER_MODES.some((mode) => mode === value);
-}
-
 export function parseFilterMode(value: unknown): FilterMode {
   return isFilterMode(value) ? value : "include";
 }
@@ -68,8 +62,34 @@ export function restoreAdvancedSearchValues(draft: AdvancedSearchDraft = {}): Ad
 
 export function validateMinimumCountText(value: string | undefined): string | undefined {
   if (value === undefined || value === "") return undefined;
-  if (parseWholeNumberDigits(value) === null) return "Use a whole number";
+  if (parseWholeNumberText(value) === null) return "Use a whole number";
   return undefined;
+}
+
+function parseLanguageCode(language: string): LanguageCode | null {
+  return isLanguageCode(language) ? language : null;
+}
+
+/** Never fails: text that is not a whole number, and a language that is not a language code, become no search condition. */
+export function convertFormToSearchConditions(values: AdvancedSearchValues): SearchConditions {
+  return {
+    allWords: splitWords(values.allWords),
+    exactPhrase: values.exactPhrase,
+    anyWords: splitWords(values.anyWords),
+    noneWords: splitWords(values.noneWords),
+    hashtags: splitListItems(values.hashtags),
+    language: parseLanguageCode(values.language),
+    fromAccounts: splitListItems(values.fromAccounts),
+    toAccounts: splitListItems(values.toAccounts),
+    mentionedAccounts: splitListItems(values.mentionedAccounts),
+    replies: values.replies,
+    links: values.links,
+    minReplies: parseWholeNumberText(values.minReplies),
+    minLikes: parseWholeNumberText(values.minLikes),
+    minReposts: parseWholeNumberText(values.minReposts),
+    fromDate: values.fromDate ?? null,
+    toDate: values.toDate ?? null,
+  };
 }
 
 function computeCalendarDayStartMilliseconds(date: Date): number {

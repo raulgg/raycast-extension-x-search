@@ -37,7 +37,7 @@ export function SearchActions({
       </ActionPanel.Submenu>
       {searchLink !== null ? (
         <>
-          <Action.CopyToClipboard title="Copy Query" content={searchQuery} />
+          <Action.CopyToClipboard title="Copy Search Query" content={searchQuery} />
           <Action.CopyToClipboard title="Copy Search Link" content={searchLink} />
         </>
       ) : null}

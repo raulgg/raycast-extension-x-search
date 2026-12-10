@@ -10,6 +10,7 @@ import {
 import { SearchActions } from "./components/search-actions";
 import { NOTHING_TO_SEARCH, SEARCH_LINK_DID_NOT_OPEN } from "./features/failure-messages";
 import {
+  convertFormToSearchConditions,
   isFromDateAfterToDate,
   restoreAdvancedSearchValues,
   validateMinimumCountText,
@@ -26,7 +27,7 @@ async function openSearchFromForm(values: AdvancedSearchValues, resultsTab: Resu
     await showToast({ style: Toast.Style.Failure, title: "From is after To" });
     return false;
   }
-  const searchLink = buildSearchLink(writeSearchQuery(values), resultsTab);
+  const searchLink = buildSearchLink(writeSearchQuery(convertFormToSearchConditions(values)), resultsTab);
   if (searchLink === null) {
     await showToast({ style: Toast.Style.Failure, title: NOTHING_TO_SEARCH });
     return false;
@@ -60,7 +61,7 @@ export default function AdvancedSearchCommand(props: LaunchProps<{ draftValues: 
     if (isValid !== true) return false;
     return openSearchFromForm(submitted, resultsTab);
   }
-  const searchQuery = writeSearchQuery(values);
+  const searchQuery = writeSearchQuery(convertFormToSearchConditions(values));
   const searchLink = buildSearchLink(searchQuery, preferredTab);
 
   return (
