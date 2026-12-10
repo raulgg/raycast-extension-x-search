@@ -42,7 +42,7 @@ export type SearchLinkRequest = {
   toDate?: string;
   /** Leave it out unless the request names a results tab; the extension user's preferred tab is used then. When it does: "latest", "newest", or "most recent" → "latest"; "top", "popular", or "best" → "top"; "people" or "the People tab" → "people"; "photos", "videos", or "media" → "media"; "lists" → "lists". */
   requestedResultsTab?: ResultsTab;
-  /** Leave it out unless the request says where the search goes; the search link then opens in the Preferred Browser.
+  /** Leave it out unless the request says where the search goes; the search link then opens in the extension user's preferred browser.
    * "advanced-search": "set up an advanced search", "let me edit it", "open it in Advanced Search". */
   requestedDestination?: SearchDestination;
 };
