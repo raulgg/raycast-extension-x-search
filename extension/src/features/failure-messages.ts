@@ -6,9 +6,9 @@ import { type SearchProblem } from "./search-problems";
 
 export const NOTHING_TO_SEARCH = "Add something to search";
 
-/** Tells Raycast AI to ask the extension user which posts they want, so it doesn't invent search conditions and retry. */
+/** Tells Raycast AI which search link request fields to fill. Whether to ask the extension user instead is an instruction in ai.yaml. */
 export const NO_SEARCH_CONDITIONS_IN_REQUEST =
-  "The request names no search condition. Ask the extension user which posts they want instead of guessing, and don't call build-x-search-link again until they answer";
+  "No search condition reached the search query. Put what the request asks to find in fields such as allWords, hashtags, or fromAccounts";
 
 export const SEARCH_LINK_DID_NOT_OPEN = "Could not open the search link";
 
