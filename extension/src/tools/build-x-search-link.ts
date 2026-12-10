@@ -1,6 +1,6 @@
 import { type Tool } from "@raycast/api";
 import { describeSearchProblemWithField, NO_SEARCH_CONDITIONS_IN_REQUEST } from "../features/failure-messages";
-import { type SearchDestination } from "../features/search-destination";
+import { type OpenableSearchDestination, type SearchDestination } from "../features/search-destination";
 import { buildSearch, RESULTS_TAB_TITLES, type BuiltSearch, type ResultsTab } from "../features/search-link";
 import {
   convertRequestToSearchConditions,
@@ -16,7 +16,7 @@ import { readPreferredTab } from "../lib/preferences";
 type Input = SearchLinkRequest;
 
 /** What the AI tool reports to Raycast AI: the built search, and the search destination that opened, or null when nothing opened. */
-type SearchLinkReport = BuiltSearch & { openedDestination: SearchDestination | null };
+type SearchLinkReport = BuiltSearch & { openedDestination: OpenableSearchDestination | null };
 
 /** A search that builds, with the results tab and the search destination the request resolves to. */
 type RequestedSearch = { builtSearch: BuiltSearch; resultsTab: ResultsTab; searchDestination: SearchDestination };
@@ -27,7 +27,7 @@ type SearchBuildResult = RequestedSearch | { failureMessage: string };
 const OPEN_SEARCH_QUESTION = "Open this search on x.com?";
 
 /**
- * Turn a description of the posts you want into an X search query and a search link, then open it on x.com, or open Advanced Search with the search filled in.
+ * Turn a description of the posts you want into an X search query and a search link, then open it on x.com, open Advanced Search with the search filled in, or give only the search link.
  * Most requests name only search conditions: leave requestedResultsTab, requestedLanguage, and requestedDestination out unless the request names a results tab, a language, or where the search goes.
  * openedDestination is the search destination that opened, or null when nothing opened. It doesn't read posts.
  */
@@ -54,12 +54,12 @@ export const confirmation: Tool.Confirmation<Input> = async (input) => {
   };
 };
 
-/** Opens the search in its search destination. Returns the search destination that opened, or null when nothing opened. */
+/** Opens the search in its search destination. Returns the search destination that opened, or null when nothing opened, as for Link in reply. */
 async function sendSearchToDestination(
   builtSearch: BuiltSearch,
   searchDestination: SearchDestination,
   request: Input,
-): Promise<SearchDestination | null> {
+): Promise<OpenableSearchDestination | null> {
   switch (searchDestination) {
     case "browser": {
       const hasOpenedSearchLink = await openSearchLink(builtSearch.searchLink);
@@ -69,6 +69,8 @@ async function sendSearchToDestination(
       const hasOpenedAdvancedSearch = await openAdvancedSearch({ searchLinkRequest: request });
       return hasOpenedAdvancedSearch ? "advanced-search" : null;
     }
+    case "link-in-reply":
+      return null;
   }
 }
 
