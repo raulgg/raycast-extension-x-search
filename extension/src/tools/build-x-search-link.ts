@@ -11,8 +11,6 @@ import { writeSearchQuery } from "../features/search-query";
 import { openSearchLink } from "../lib/open-search-link";
 import { readPreferredTab } from "../lib/preferences";
 
-type Input = SearchLinkRequest;
-
 /** What the AI tool reports to Raycast AI: the built search, and whether it opened on x.com. */
 type BuiltSearchReport = BuiltSearch & { hasOpened: boolean };
 
@@ -26,15 +24,15 @@ const OPEN_SEARCH_QUESTION = "Open this search on x.com?";
  * Most requests name only search conditions: leave requestedResultsTab and requestedLanguage out unless the request names a results tab or a language.
  * hasOpened is true only when the search opened. It doesn't read posts.
  */
-export default async function buildAndOpenRequestedSearch(input: Input): Promise<BuiltSearchReport> {
-  const builtSearch = buildRequestedSearchOrThrow(input);
+export default async function buildAndOpenRequestedSearch(request: SearchLinkRequest): Promise<BuiltSearchReport> {
+  const builtSearch = buildRequestedSearchOrThrow(request);
   const hasOpened = await openSearchLink(builtSearch.searchLink);
   return { ...builtSearch, hasOpened };
 }
 
 /** Asks only for a search that builds, so search problems reach Raycast AI as a failed tool call. Raycast's tool permissions decide whether the card shows. */
-export const confirmation: Tool.Confirmation<Input> = async (input) => {
-  const searchBuildResult = buildRequestedSearch(input);
+export const confirmation: Tool.Confirmation<SearchLinkRequest> = async (request) => {
+  const searchBuildResult = buildRequestedSearch(request);
   if ("failureMessage" in searchBuildResult) return undefined;
   return {
     message: OPEN_SEARCH_QUESTION,
@@ -46,11 +44,11 @@ export const confirmation: Tool.Confirmation<Input> = async (input) => {
 };
 
 /** Converts the request, finds its search problems, writes the search query, and builds the search link. */
-function buildRequestedSearch(input: Input): SearchBuildResult {
-  const conditions = convertRequestToSearchConditions(input);
-  const problems = [...findProblemsInSearchLinkRequest(input), ...findProblemsInSearchConditions(conditions)];
+function buildRequestedSearch(request: SearchLinkRequest): SearchBuildResult {
+  const conditions = convertRequestToSearchConditions(request);
+  const problems = [...findProblemsInSearchLinkRequest(request), ...findProblemsInSearchConditions(conditions)];
   if (problems.length > 0) return { failureMessage: describeSearchProblemsForRaycastAi(problems) };
-  const resultsTab = input.requestedResultsTab ?? readPreferredTab();
+  const resultsTab = request.requestedResultsTab ?? readPreferredTab();
   const builtSearch = buildSearch(writeSearchQuery(conditions), resultsTab);
   if (builtSearch === null) return { failureMessage: NO_SEARCH_CONDITIONS_IN_REQUEST };
   return { builtSearch, resultsTab };
@@ -62,8 +60,8 @@ function describeSearchProblemsForRaycastAi(problems: SearchProblem[]): string {
 }
 
 /** Throws the failure copy, so Raycast AI gets a failed tool call it can fix and retry. */
-function buildRequestedSearchOrThrow(input: Input): BuiltSearch {
-  const searchBuildResult = buildRequestedSearch(input);
+function buildRequestedSearchOrThrow(request: SearchLinkRequest): BuiltSearch {
+  const searchBuildResult = buildRequestedSearch(request);
   if ("failureMessage" in searchBuildResult) throw new Error(searchBuildResult.failureMessage);
   return searchBuildResult.builtSearch;
 }
