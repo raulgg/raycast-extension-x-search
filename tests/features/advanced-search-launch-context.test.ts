@@ -1,9 +1,11 @@
 import { expect, test } from "vitest";
 import {
+  chooseAdvancedSearchResultsTab,
   chooseInitialAdvancedSearchValues,
   type AdvancedSearchLaunchContext,
 } from "@/features/advanced-search-launch-context";
 import { convertFormToSearchConditions } from "@/features/search-form";
+import { buildSearch, type PreferredTab, type ResultsTab } from "@/features/search-link";
 import { writeSearchQuery } from "@/features/search-query";
 
 test("fills Advanced Search from the search link request in the launch context", () => {
@@ -79,4 +81,110 @@ test("fills Advanced Search from the draft when there is no launch context", () 
   const searchQuery = writeSearchQuery(convertFormToSearchConditions(values));
 
   expect(searchQuery).toBe('"happy hour" filter:replies');
+});
+
+test.each<{ requestedResultsTab: ResultsTab; preferredTab: PreferredTab; searchLink: string }>([
+  {
+    requestedResultsTab: "top",
+    preferredTab: "latest",
+    searchLink: "https://x.com/search?q=NASA&src=typed_query&f=top",
+  },
+  {
+    requestedResultsTab: "latest",
+    preferredTab: "top",
+    searchLink: "https://x.com/search?q=NASA&src=typed_query&f=live",
+  },
+  {
+    requestedResultsTab: "people",
+    preferredTab: "top",
+    searchLink: "https://x.com/search?q=NASA&src=typed_query&f=user",
+  },
+  {
+    requestedResultsTab: "media",
+    preferredTab: "latest",
+    searchLink: "https://x.com/search?q=NASA&src=typed_query&f=media",
+  },
+  {
+    requestedResultsTab: "lists",
+    preferredTab: "top",
+    searchLink: "https://x.com/search?q=NASA&src=typed_query&f=list",
+  },
+])(
+  "opens NASA on the $requestedResultsTab results tab instead of the preferred tab $preferredTab",
+  ({ requestedResultsTab, preferredTab, searchLink }) => {
+    const launchContext: AdvancedSearchLaunchContext = {
+      searchLinkRequest: { allWords: ["NASA"], requestedResultsTab },
+    };
+
+    const values = chooseInitialAdvancedSearchValues(launchContext, undefined);
+    const resultsTab = chooseAdvancedSearchResultsTab(launchContext, preferredTab);
+    const builtSearch = buildSearch(writeSearchQuery(convertFormToSearchConditions(values)), resultsTab);
+
+    expect(builtSearch).toEqual({ searchQuery: "NASA", searchLink });
+  },
+);
+
+test.each<{ name: string; launchContext: unknown }>([
+  {
+    name: "a search link request without a results tab",
+    launchContext: { searchLinkRequest: { allWords: ["NASA"] } },
+  },
+  {
+    name: "an unknown results tab",
+    launchContext: { searchLinkRequest: { allWords: ["NASA"], requestedResultsTab: "for-you" } },
+  },
+  {
+    name: "a results tab sent as null",
+    launchContext: { searchLinkRequest: { allWords: ["NASA"], requestedResultsTab: null } },
+  },
+])("opens NASA on the preferred Latest results tab with $name", ({ launchContext }) => {
+  const values = chooseInitialAdvancedSearchValues(launchContext, undefined);
+  const resultsTab = chooseAdvancedSearchResultsTab(launchContext, "latest");
+  const builtSearch = buildSearch(writeSearchQuery(convertFormToSearchConditions(values)), resultsTab);
+
+  expect(builtSearch).toEqual({
+    searchQuery: "NASA",
+    searchLink: "https://x.com/search?q=NASA&src=typed_query&f=live",
+  });
+});
+
+test.each<[string, unknown]>([
+  ["no launch context", undefined],
+  ["a launch context that is text", "people"],
+])("uses the preferred Latest results tab with %s", (_name, launchContext) => {
+  const values = chooseInitialAdvancedSearchValues(launchContext, undefined);
+  const resultsTab = chooseAdvancedSearchResultsTab(launchContext, "latest");
+  const builtSearch = buildSearch(writeSearchQuery(convertFormToSearchConditions(values)), resultsTab);
+
+  expect(resultsTab).toBe("latest");
+  expect(builtSearch).toBeNull();
+});
+
+test("keeps a draft's search conditions and still opens the results tab the launch context requested", () => {
+  const launchContext: AdvancedSearchLaunchContext = {
+    searchLinkRequest: { allWords: ["NASA"], requestedResultsTab: "latest" },
+  };
+  const draft = { allWords: "NASA Artemis", minLikes: "10" };
+
+  const values = chooseInitialAdvancedSearchValues(launchContext, draft);
+  const resultsTab = chooseAdvancedSearchResultsTab(launchContext, "top");
+  const builtSearch = buildSearch(writeSearchQuery(convertFormToSearchConditions(values)), resultsTab);
+
+  expect(builtSearch).toEqual({
+    searchQuery: "NASA Artemis min_faves:10",
+    searchLink: "https://x.com/search?q=NASA+Artemis+min_faves%3A10&src=typed_query&f=live",
+  });
+});
+
+test("opens a draft on the preferred tab when the launch context names no results tab", () => {
+  const draft = { allWords: "NASA" };
+
+  const values = chooseInitialAdvancedSearchValues(undefined, draft);
+  const resultsTab = chooseAdvancedSearchResultsTab(undefined, "latest");
+  const builtSearch = buildSearch(writeSearchQuery(convertFormToSearchConditions(values)), resultsTab);
+
+  expect(builtSearch).toEqual({
+    searchQuery: "NASA",
+    searchLink: "https://x.com/search?q=NASA&src=typed_query&f=live",
+  });
 });
