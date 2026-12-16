@@ -87,7 +87,7 @@ test("asks only before opening a search in the preferred browser", async () => {
   vi.mocked(openSearchLink).mockResolvedValue(true);
   vi.mocked(openAdvancedSearch).mockResolvedValue(true);
 
-  const defaultBrowserConfirmation = await confirmation({ fromAccounts: ["nasa"] });
+  const omittedDestinationConfirmation = await confirmation({ fromAccounts: ["nasa"] });
   const browserConfirmation = await confirmation({ fromAccounts: ["nasa"], requestedDestination: "browser" });
   const advancedSearchConfirmation = await confirmation({
     fromAccounts: ["nasa"],
@@ -98,7 +98,7 @@ test("asks only before opening a search in the preferred browser", async () => {
     requestedDestination: "link-in-reply",
   });
 
-  expect(defaultBrowserConfirmation).toMatchObject({ info: [{ value: "from:nasa" }, { value: "Top" }] });
+  expect(omittedDestinationConfirmation).toMatchObject({ info: [{ value: "from:nasa" }, { value: "Top" }] });
   expect(browserConfirmation).toMatchObject({ info: [{ value: "from:nasa" }, { value: "Top" }] });
   expect(advancedSearchConfirmation).toBeUndefined();
   expect(linkInReplyConfirmation).toBeUndefined();

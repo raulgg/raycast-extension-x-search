@@ -14,6 +14,7 @@ instructions: |
   - "opened-advanced-search": say that X Search's Advanced Search form opened in Raycast with the search conditions filled in, ready to edit. The search link is the same search on x.com, not Advanced Search, so never say the link opens Advanced Search.
   - "failed-to-open-advanced-search": say Advanced Search failed to open. Give the x.com search link and the search query. Never claim Advanced Search opened, and never say the link opens Advanced Search.
   - "link-in-reply": nothing failed. Give the search link and the search query without saying anything opened or that opening failed.
+  A results tab and a search destination are independent. Include a results tab the request names, such as latest, even for Link in reply, and leave requestedResultsTab out otherwise.
   If the extension user denies the confirmation, don't call build-x-search-link again or write a search link yourself for the same request.
 evals:
   - input: "@x-search posts from raycast about AI extensions"
