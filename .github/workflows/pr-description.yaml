@@ -14,10 +14,11 @@ concurrency:
 jobs:
   follows-template:
     name: Follows the template
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
       - name: Get the template and the check
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           sparse-checkout: |
             .github/pull_request_template.md
@@ -25,5 +26,5 @@ jobs:
           sparse-checkout-cone-mode: false
       - name: Check the description against the template
         env:
-          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_DESCRIPTION: ${{ github.event.pull_request.body }}
         run: bash .github/scripts/check-pr-description.sh .github/pull_request_template.md
