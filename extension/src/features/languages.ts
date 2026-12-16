@@ -50,6 +50,13 @@ const LANGUAGE_CODES = [
   "vi",
 ] as const;
 
+export type LanguageCode = (typeof LANGUAGE_CODES)[number];
+
+/** False for ANY_LANGUAGE, which is no language code. */
+export function isLanguageCode(value: string): value is LanguageCode {
+  return LANGUAGE_CODES.some((code) => code === value);
+}
+
 const englishLanguageNames = new Intl.DisplayNames(["en"], { type: "language" });
 
 function compareByEnglishTitle(left: LanguageOption, right: LanguageOption): number {

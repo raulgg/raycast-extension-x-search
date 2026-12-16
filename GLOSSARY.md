@@ -1,11 +1,11 @@
 # X Search
 
-A Raycast extension that writes an X search query and opens the results on x.com.
+A Raycast extension that writes an X search query and opens the results on x.com, and the AI tool also gives its search link to Raycast AI.
 
 ## Search
 
 **Advanced search**:
-The form in this extension. Its fields are words, language, accounts, replies, links, engagement, and dates. The date fields are labeled From and To. The account fields are labeled From these accounts, To these accounts, and Mentioning these accounts.
+The form in this extension. Its fields fill in the search conditions: words, language, accounts, replies, links, engagement, and dates. The date fields are labeled From and To. The account fields are labeled From these accounts, To these accounts, and Mentioning these accounts.
 _Avoid_: advanced query builder, search builder, filter screen
 
 **Draft**:
@@ -16,12 +16,16 @@ _Avoid_: saved form, autosave, cache
 The command where you type your own search query, as in X's search box, and open it on x.com.
 _Avoid_: simple search, basic search, raw search
 
+**Search conditions**:
+What a post must meet to be found: words, accounts, language, filters, minimum counts, and dates. Advanced Search and the AI tool fill them in, and they are written as the search query. Quick Search has none, because its search query is typed as is. A filter is one kind of search condition.
+_Avoid_: criteria, search fields, query fields, search filters, search params
+
 **Search query**:
-The text X's search box would contain. Advanced Search writes it. Quick Search uses it as typed.
-_Avoid_: search string, filter string, q
+The text X's search box would contain. Advanced Search and the AI tool write it from the search conditions. Quick Search uses it as typed.
+_Avoid_: search string, filter string, q, query (alone)
 
 **Query part**:
-The piece of the search query that one field writes, such as `from:X` or `min_faves:280`. Empty parts are left out.
+The piece of the search query that one search condition writes, such as `from:X` or `min_faves:280`. Empty parts are left out.
 _Avoid_: clause, segment, token, chunk
 
 **Search link**:
@@ -39,6 +43,10 @@ _Avoid_: default tab, saved tab, results preference
 **Preferred browser**:
 The web browser set in the extension preferences. A search opens in it. With none set, the system browser opens the search link.
 _Avoid_: default browser, browser preference
+
+**AI tool**:
+What Raycast AI calls when an extension user mentions `@x-search` in AI Chat or Quick AI. X Search's AI tool writes a search query from search conditions and opens its search link. It does not read posts.
+_Avoid_: AI command, AI function, plugin, skill
 
 **Extension user**:
 A person who uses X Search in Raycast.
@@ -71,7 +79,7 @@ _Avoid_: retweet
 ## Filters
 
 **Filter**:
-A part of the search query that keeps or leaves out posts of a kind, such as replies or posts with links.
+A search condition that keeps or leaves out posts of a kind, such as replies or posts with links.
 _Avoid_: tab, refinement
 
 **Include**:
@@ -79,7 +87,7 @@ Replies, or posts with links, stay in the results together with the other posts.
 _Avoid_: all, both, on
 
 **Only**:
-The results contain replies, or only posts with links.
+The results contain only replies, or only posts with links.
 _Avoid_: exclusive, just
 
 **Exclude**:
