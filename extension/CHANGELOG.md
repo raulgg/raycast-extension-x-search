@@ -1,5 +1,9 @@
 # X Search Changelog
 
+## [Build X Search Link AI Tool] - {PR_MERGE_DATE}
+
+- Mention `@x-search` in Raycast AI and describe the posts you want. The Build X Search Link AI tool writes the search query and its search link, then opens it on x.com. Raycast may ask before it opens, depending on your tool permissions. It does not read posts.
+
 ## [Clearer Labels] - {PR_MERGE_DATE}
 
 - Copy Query is now Copy Search Query, and Minimum likes matches the other minimum fields. A minimum count too large for X to read now asks for a whole number.
