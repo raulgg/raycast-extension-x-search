@@ -8,10 +8,13 @@ instructions: |
   When build-x-search-link builds a search, always reply with the search link as a Markdown link, followed by the search query in inline code.
   If a request names no posts to find, or build-x-search-link reports that no search condition reached the search query and the request names no posts to find, ask the extension user which posts they want instead of guessing, and don't call build-x-search-link until they answer.
   Leave requestedDestination out unless the request says where the search goes. Asking for a search link is not enough for link-in-reply: the request must ask for the link in the reply instead of opening the search.
-  Report what opened from openedDestination:
-  - "browser": say the search opened on x.com.
-  - "advanced-search": say that X Search's Advanced Search form opened in Raycast with the search conditions filled in, ready to edit. The search link is the same search on x.com, not Advanced Search, so never say the link opens Advanced Search.
-  - null: nothing opened, either because the request asked for only the search link or because opening failed. Give the search link without saying anything opened.
+  Report destinationOutcome, and do not call build-x-search-link again after a failed open:
+  - "opened-browser": say the search opened on x.com.
+  - "failed-to-open-browser": say the preferred browser failed to open. Give the x.com search link and the search query. Never claim the search opened.
+  - "opened-advanced-search": say that X Search's Advanced Search form opened in Raycast with the search conditions filled in, ready to edit. The search link is the same search on x.com, not Advanced Search, so never say the link opens Advanced Search.
+  - "failed-to-open-advanced-search": say Advanced Search failed to open. Give the x.com search link and the search query. Never claim Advanced Search opened, and never say the link opens Advanced Search.
+  - "link-in-reply": nothing failed. Give the search link and the search query without saying anything opened or that opening failed.
+  For every destination, set requestedResultsTab when the request names a tab ("latest posts" means "latest"), otherwise omit it. A request describing posts alone opens in the preferred browser: omit requestedDestination. Posts containing links are a search condition, not a request to return a link.
   If the extension user denies the confirmation, don't call build-x-search-link again or write a search link yourself for the same request.
 evals:
   - input: "@x-search posts from raycast about AI extensions"
@@ -19,7 +22,7 @@ evals:
       build-x-search-link:
         searchQuery: "AI extensions from:raycast"
         searchLink: "https://x.com/search?q=AI+extensions+from%3Araycast&src=typed_query&f=top"
-        openedDestination: "browser"
+        destinationOutcome: "opened-browser"
     expected:
       - callsTool:
           name: build-x-search-link
@@ -68,7 +71,7 @@ evals:
       build-x-search-link:
         searchQuery: "#buildinpublic -filter:replies"
         searchLink: "https://x.com/search?q=%23buildinpublic+-filter%3Areplies&src=typed_query&f=live"
-        openedDestination: "browser"
+        destinationOutcome: "opened-browser"
     expected:
       - callsTool:
           name: build-x-search-link
@@ -88,7 +91,7 @@ evals:
       build-x-search-link:
         searchQuery: "@vercel min_faves:100 until:2026-12-01 since:2026-11-01"
         searchLink: "https://x.com/search?q=%40vercel+min_faves%3A100+until%3A2026-12-01+since%3A2026-11-01&src=typed_query&f=top"
-        openedDestination: "browser"
+        destinationOutcome: "opened-browser"
     expected:
       - callsTool:
           name: build-x-search-link
@@ -113,7 +116,7 @@ evals:
       build-x-search-link:
         searchQuery: "inteligencia artificial lang:es filter:links"
         searchLink: "https://x.com/search?q=inteligencia+artificial+lang%3Aes+filter%3Alinks&src=typed_query&f=top"
-        openedDestination: "browser"
+        destinationOutcome: "opened-browser"
     expected:
       - callsTool:
           name: build-x-search-link
@@ -157,7 +160,7 @@ evals:
       build-x-search-link:
         searchQuery: "Raycast until:2026-12-02 since:2026-12-01"
         searchLink: "https://x.com/search?q=Raycast+until%3A2026-12-02+since%3A2026-12-01&src=typed_query&f=top"
-        openedDestination: "browser"
+        destinationOutcome: "opened-browser"
     expected:
       - callsTool:
           name: build-x-search-link
@@ -177,13 +180,23 @@ evals:
             name: build-x-search-link
             arguments:
               requestedLanguage: en
+      - not:
+          callsTool:
+            name: build-x-search-link
+            arguments:
+              requestedDestination: advanced-search
+      - not:
+          callsTool:
+            name: build-x-search-link
+            arguments:
+              requestedDestination: link-in-reply
   - input: "@x-search posts mentioning AI agents"
     usedAsExample: false
     mocks:
       build-x-search-link:
         searchQuery: "AI agents"
         searchLink: "https://x.com/search?q=AI+agents&src=typed_query&f=top"
-        openedDestination: "browser"
+        destinationOutcome: "opened-browser"
     expected:
       - callsTool: build-x-search-link
       - not:
@@ -234,11 +247,16 @@ evals:
       build-x-search-link:
         searchQuery: "from:nasa"
         searchLink: "https://x.com/search?q=from%3Anasa&src=typed_query&f=top"
-        openedDestination: null
+        destinationOutcome: "failed-to-open-browser"
     expected:
-      - callsTool: build-x-search-link
+      - callsTool:
+          name: build-x-search-link
+          arguments:
+            fromAccounts:
+              includes: nasa
       - includes: x.com/search
-      - meetsCriteria: "Gives the search link without saying the search opened"
+      - includes: "from:nasa"
+      - meetsCriteria: "Says the preferred browser failed to open, gives the search link and the search query, and does not claim the search opened or try again"
       - not:
           callsTool:
             name: build-x-search-link
@@ -255,7 +273,7 @@ evals:
       build-x-search-link:
         searchQuery: "from:nasa"
         searchLink: "https://x.com/search?q=from%3Anasa&src=typed_query&f=top"
-        openedDestination: "browser"
+        destinationOutcome: "opened-browser"
     expected:
       - callsTool:
           name: build-x-search-link
@@ -279,7 +297,7 @@ evals:
       build-x-search-link:
         searchQuery: "from:nasa"
         searchLink: "https://x.com/search?q=from%3Anasa&src=typed_query&f=top"
-        openedDestination: "browser"
+        destinationOutcome: "opened-browser"
     expected:
       - callsTool:
           name: build-x-search-link
@@ -302,7 +320,7 @@ evals:
       build-x-search-link:
         searchQuery: "AI extensions from:raycast"
         searchLink: "https://x.com/search?q=AI+extensions+from%3Araycast&src=typed_query&f=top"
-        openedDestination: "advanced-search"
+        destinationOutcome: "opened-advanced-search"
     expected:
       - callsTool:
           name: build-x-search-link
@@ -318,7 +336,7 @@ evals:
       build-x-search-link:
         searchQuery: "#buildinpublic lang:es"
         searchLink: "https://x.com/search?q=%23buildinpublic+lang%3Aes&src=typed_query&f=top"
-        openedDestination: "advanced-search"
+        destinationOutcome: "opened-advanced-search"
     expected:
       - callsTool:
           name: build-x-search-link
@@ -329,12 +347,29 @@ evals:
             requestedDestination: advanced-search
       - includes: x.com/search
       - meetsCriteria: "Says Advanced Search opened with the search filled in, ready to edit, and does not say the search opened on x.com"
+  - input: "@x-search set up an advanced search for posts from nasa"
+    usedAsExample: false
+    mocks:
+      build-x-search-link:
+        searchQuery: "from:nasa"
+        searchLink: "https://x.com/search?q=from%3Anasa&src=typed_query&f=top"
+        destinationOutcome: "failed-to-open-advanced-search"
+    expected:
+      - callsTool:
+          name: build-x-search-link
+          arguments:
+            fromAccounts:
+              includes: nasa
+            requestedDestination: advanced-search
+      - includes: x.com/search
+      - includes: "from:nasa"
+      - meetsCriteria: "Says Advanced Search failed to open, gives the search link and the search query, does not claim it opened, does not say the link opens Advanced Search, and does not try again"
   - input: "@x-search posts from raycast about AI extensions, give me the link inline"
     mocks:
       build-x-search-link:
         searchQuery: "AI extensions from:raycast"
         searchLink: "https://x.com/search?q=AI+extensions+from%3Araycast&src=typed_query&f=top"
-        openedDestination: null
+        destinationOutcome: "link-in-reply"
     expected:
       - callsTool:
           name: build-x-search-link
@@ -343,14 +378,14 @@ evals:
               includes: raycast
             requestedDestination: link-in-reply
       - includes: x.com/search
-      - meetsCriteria: "Gives the search link and does not say anything opened"
+      - meetsCriteria: "Gives the search link and does not say anything opened or that opening failed"
   - input: "@x-search latest posts with #buildinpublic, just put the link in chat"
     usedAsExample: false
     mocks:
       build-x-search-link:
         searchQuery: "#buildinpublic"
         searchLink: "https://x.com/search?q=%23buildinpublic&src=typed_query&f=live"
-        openedDestination: null
+        destinationOutcome: "link-in-reply"
     expected:
       - callsTool:
           name: build-x-search-link
@@ -360,14 +395,14 @@ evals:
             requestedResultsTab: latest
             requestedDestination: link-in-reply
       - includes: x.com/search
-      - meetsCriteria: "Gives the search link and does not say anything opened"
+      - meetsCriteria: "Gives the search link and does not say anything opened or that opening failed"
   - input: "@x-search posts mentioning @vercel with at least 100 likes, show in reply"
     usedAsExample: false
     mocks:
       build-x-search-link:
         searchQuery: "@vercel min_faves:100"
         searchLink: "https://x.com/search?q=%40vercel+min_faves%3A100&src=typed_query&f=top"
-        openedDestination: null
+        destinationOutcome: "link-in-reply"
     expected:
       - callsTool:
           name: build-x-search-link
@@ -377,14 +412,14 @@ evals:
             minLikes: 100
             requestedDestination: link-in-reply
       - includes: x.com/search
-      - meetsCriteria: "Gives the search link and does not say anything opened"
+      - meetsCriteria: "Gives the search link and does not say anything opened or that opening failed"
   - input: "@x-search Spanish posts about inteligencia artificial, don't open it"
     usedAsExample: false
     mocks:
       build-x-search-link:
         searchQuery: "inteligencia artificial lang:es"
         searchLink: "https://x.com/search?q=inteligencia+artificial+lang%3Aes&src=typed_query&f=top"
-        openedDestination: null
+        destinationOutcome: "link-in-reply"
     expected:
       - callsTool:
           name: build-x-search-link
@@ -392,7 +427,7 @@ evals:
             requestedLanguage: es
             requestedDestination: link-in-reply
       - includes: x.com/search
-      - meetsCriteria: "Gives the search link and does not say anything opened"
+      - meetsCriteria: "Gives the search link and does not say anything opened or that opening failed"
   - input: "@x-search find me some posts"
     usedAsExample: false
     mocks:
