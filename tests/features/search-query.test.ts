@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { buildSearchConditions } from "../search-conditions";
 import { type SearchConditions } from "@/features/search-conditions";
+import { buildSearch } from "@/features/search-link";
 import { writeSearchQuery } from "@/features/search-query";
 
 test.each<[string, Partial<SearchConditions>, string]>([
@@ -188,10 +189,10 @@ test("returns no search query and no search link when all of these words are emp
   const conditions = buildSearchConditions({ allWords: ["", ""] });
 
   const searchQuery = writeSearchQuery(conditions);
-  const searchLink = buildSearchLink(searchQuery, "top");
+  const builtSearch = buildSearch(searchQuery, "top");
 
   expect(searchQuery).toBe("");
-  expect(searchLink).toBeNull();
+  expect(builtSearch).toBeNull();
 });
 
 test("writes the remaining any-word when another entry is empty", () => {
