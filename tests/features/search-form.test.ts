@@ -199,3 +199,31 @@ test("gives back the same search conditions after they round-trip through Advanc
     '(launch OR release) "AI agents" (cats OR dogs) -spam (#raycast OR #macOS) (from:raycast OR from:vercel) (to:vercel OR to:nextjs) @x min_replies:3 min_faves:100 lang:es until:2026-12-02 since:2026-11-01 filter:replies -filter:links',
   );
 });
+
+test("gives back empty search conditions after they round-trip through empty Advanced Search values", () => {
+  const conditions = buildSearchConditions();
+
+  const values = convertSearchConditionsToAdvancedSearchValues(conditions);
+  const roundTripConditions = convertFormToSearchConditions(values);
+
+  expect(values).toEqual({
+    allWords: "",
+    exactPhrase: "",
+    anyWords: "",
+    noneWords: "",
+    hashtags: "",
+    language: "",
+    fromAccounts: "",
+    toAccounts: "",
+    mentionedAccounts: "",
+    replies: "include",
+    links: "include",
+    minReplies: "",
+    minLikes: "",
+    minReposts: "",
+    fromDate: null,
+    toDate: null,
+  });
+  expect(roundTripConditions).toEqual(conditions);
+  expect(writeSearchQuery(roundTripConditions)).toBe("");
+});

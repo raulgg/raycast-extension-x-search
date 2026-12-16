@@ -88,15 +88,15 @@ export function convertFormToSearchConditions(values: AdvancedSearchValues): Sea
 /** The inverse of convertFormToSearchConditions: converting the values back gives the same search conditions. */
 export function convertSearchConditionsToAdvancedSearchValues(conditions: SearchConditions): AdvancedSearchValues {
   return {
-    allWords: joinListItems(conditions.allWords),
+    allWords: joinWithSpaces(conditions.allWords),
     exactPhrase: conditions.exactPhrase,
-    anyWords: joinListItems(conditions.anyWords),
-    noneWords: joinListItems(conditions.noneWords),
-    hashtags: joinListItems(conditions.hashtags),
+    anyWords: joinWithSpaces(conditions.anyWords),
+    noneWords: joinWithSpaces(conditions.noneWords),
+    hashtags: joinWithSpaces(conditions.hashtags),
     language: writeLanguageFieldValue(conditions.language),
-    fromAccounts: joinListItems(conditions.fromAccounts),
-    toAccounts: joinListItems(conditions.toAccounts),
-    mentionedAccounts: joinListItems(conditions.mentionedAccounts),
+    fromAccounts: joinWithSpaces(conditions.fromAccounts),
+    toAccounts: joinWithSpaces(conditions.toAccounts),
+    mentionedAccounts: joinWithSpaces(conditions.mentionedAccounts),
     replies: conditions.replies,
     links: conditions.links,
     minReplies: writeMinimumCountText(conditions.minReplies),
@@ -107,8 +107,8 @@ export function convertSearchConditionsToAdvancedSearchValues(conditions: Search
   };
 }
 
-/** Joins with spaces, which splitWords and splitListItems both split on. */
-function joinListItems(items: string[]): string {
+/** Both splitWords and splitListItems split on spaces. */
+function joinWithSpaces(items: string[]): string {
   return items.join(" ");
 }
 

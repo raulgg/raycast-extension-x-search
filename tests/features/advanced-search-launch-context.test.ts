@@ -1,10 +1,13 @@
 import { expect, test } from "vitest";
-import { chooseInitialAdvancedSearchValues } from "@/features/advanced-search-launch-context";
+import {
+  chooseInitialAdvancedSearchValues,
+  type AdvancedSearchLaunchContext,
+} from "@/features/advanced-search-launch-context";
 import { convertFormToSearchConditions } from "@/features/search-form";
 import { writeSearchQuery } from "@/features/search-query";
 
 test("fills Advanced Search from the search link request in the launch context", () => {
-  const launchContext = {
+  const launchContext: AdvancedSearchLaunchContext = {
     searchLinkRequest: {
       allWords: ["launch", "AI"],
       fromAccounts: ["raycast,vercel"],
@@ -43,7 +46,7 @@ test("fills Advanced Search from the search link request in the launch context",
 });
 
 test("keeps the extension user's edits in the draft over the launch context it started from", () => {
-  const launchContext = { searchLinkRequest: { allWords: ["cats"] } };
+  const launchContext: AdvancedSearchLaunchContext = { searchLinkRequest: { allWords: ["cats"] } };
   const draft = { allWords: "cats kittens", minLikes: "10" };
 
   const values = chooseInitialAdvancedSearchValues(launchContext, draft);

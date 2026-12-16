@@ -16,9 +16,9 @@ export type AdvancedSearchLaunchContext = {
  * because convertRequestToSearchConditions never fails on runtime input.
  */
 function findSearchLinkRequestInLaunchContext(launchContext: unknown): SearchLinkRequest | null {
-  if (!isPlainObject(launchContext)) return null;
+  if (!isRecord(launchContext)) return null;
   const { searchLinkRequest } = launchContext;
-  return isPlainObject(searchLinkRequest) ? searchLinkRequest : null;
+  return isRecord(searchLinkRequest) ? searchLinkRequest : null;
 }
 
 /**
@@ -35,6 +35,6 @@ export function chooseInitialAdvancedSearchValues(
   return convertSearchConditionsToAdvancedSearchValues(convertRequestToSearchConditions(searchLinkRequest));
 }
 
-function isPlainObject(value: unknown): value is Record<string, unknown> {
+function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
