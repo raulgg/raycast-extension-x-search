@@ -20,7 +20,7 @@ The suite runs in a time zone west of UTC (`vitest.config.ts`), so a calendar da
 
 No automated test covers the native Raycast form, drafts, the action panel, preferences, opening x.com, or the AI tool in AI Chat. When a change touches one of them, run `npm run dev`, try each path the change affects, and list what you checked in the pull request.
 
-For the AI tool, set Raycast to ask before it runs tools, then check in AI Chat and in Quick AI that Allow opens the search, Deny doesn't, and Always allow skips the card the next time, then remove it under See Allow List.
+For the AI tool, set Raycast to ask before it runs tools, then check each search destination in AI Chat and in Quick AI: it opens what Raycast AI's reply says, and only the preferred browser shows the card. There, Allow opens the search, Deny doesn't, and Always allow skips the card the next time; remove it under See Allow List.
 
 ## Running
 

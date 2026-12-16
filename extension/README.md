@@ -28,7 +28,13 @@ In AI Chat or Quick AI, mention `@x-search` and describe the posts you want. Ray
 - `@x-search latest posts with #buildinpublic, no replies`
 - `@x-search posts mentioning @vercel with at least 100 likes since December 1`
 
-Depending on your Raycast tool permissions, Raycast may ask first and show the search query and results tab. Allow opens the search. If you deny it, the search doesn't open and Raycast AI gives no search link. To be asked again after choosing Always allow, remove the tool in Settings → AI → Tools → See Allow List.
+To edit the search before you open it, ask for Advanced Search. It opens with every field filled in, and nothing opens on x.com until you search. For example:
+
+- `@x-search set up an advanced search for posts from raycast about AI extensions`
+
+In Quick AI, Advanced Search replaces Quick AI; reopen Quick AI to see the reply. The fields stay as a draft.
+
+Before it opens a search on x.com, depending on your Raycast tool permissions, Raycast may ask first and show the search query and results tab. Allow opens the search. If you deny it, the search doesn't open and Raycast AI gives no search link. To be asked again after choosing Always allow, remove the tool in Settings → AI → Tools → See Allow List.
 
 When the AI tool runs, Raycast AI replies with the search link and the search query. The AI tool does not read posts. It needs Raycast AI.
 
