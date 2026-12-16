@@ -8,7 +8,10 @@ import {
   WordsSection,
 } from "./components/form-sections";
 import { SearchActions } from "./components/search-actions";
-import { chooseInitialAdvancedSearchValues } from "./features/advanced-search-launch-context";
+import {
+  chooseAdvancedSearchResultsTab,
+  chooseInitialAdvancedSearchValues,
+} from "./features/advanced-search-launch-context";
 import { describeSearchProblem, NOTHING_TO_SEARCH, SEARCH_LINK_DID_NOT_OPEN } from "./features/failure-messages";
 import {
   convertFormToSearchConditions,
@@ -46,6 +49,7 @@ export default function AdvancedSearchCommand(
   props: LaunchProps<{ draftValues: AdvancedSearchDraft; launchContext?: Record<string, unknown> }>,
 ) {
   const preferredTab = readPreferredTab();
+  const primaryResultsTab = chooseAdvancedSearchResultsTab(props.launchContext, preferredTab);
   // useForm's onSubmit cannot learn which results tab was chosen, so it only reports valid fields.
   const {
     handleSubmit: validateForm,
@@ -65,13 +69,17 @@ export default function AdvancedSearchCommand(
     if (isValid !== true) return false;
     return openSearchFromForm(submitted, resultsTab);
   }
-  const builtSearch = buildSearch(writeSearchQuery(convertFormToSearchConditions(values)), preferredTab);
+  const builtSearch = buildSearch(writeSearchQuery(convertFormToSearchConditions(values)), primaryResultsTab);
 
   return (
     <Form
       enableDrafts
       actions={
-        <SearchActions builtSearch={builtSearch} preferredTab={preferredTab} onSearch={openSearchIfFormIsValid} />
+        <SearchActions
+          builtSearch={builtSearch}
+          primaryResultsTab={primaryResultsTab}
+          onSearch={openSearchIfFormIsValid}
+        />
       }
     >
       <WordsSection itemProps={itemProps} />

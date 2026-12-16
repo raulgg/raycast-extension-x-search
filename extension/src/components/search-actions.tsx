@@ -1,12 +1,6 @@
 import { Action, ActionPanel, type Keyboard } from "@raycast/api";
 import { type AdvancedSearchValues } from "../features/search-form";
-import {
-  RESULTS_TAB_TITLES,
-  RESULTS_TABS,
-  type BuiltSearch,
-  type PreferredTab,
-  type ResultsTab,
-} from "../features/search-link";
+import { RESULTS_TAB_TITLES, RESULTS_TABS, type BuiltSearch, type ResultsTab } from "../features/search-link";
 
 export type SearchSubmitter = (values: AdvancedSearchValues, resultsTab: ResultsTab) => Promise<boolean>;
 
@@ -17,18 +11,18 @@ const SEARCH_IN_SHORTCUT: Keyboard.Shortcut = {
 
 export function SearchActions({
   builtSearch,
-  preferredTab,
+  primaryResultsTab,
   onSearch,
 }: {
   builtSearch: BuiltSearch | null;
-  preferredTab: PreferredTab;
+  primaryResultsTab: ResultsTab;
   onSearch: SearchSubmitter;
 }) {
   return (
     <ActionPanel>
       <Action.SubmitForm
-        title={`Search in ${RESULTS_TAB_TITLES[preferredTab]}`}
-        onSubmit={(values: AdvancedSearchValues) => onSearch(values, preferredTab)}
+        title={`Search in ${RESULTS_TAB_TITLES[primaryResultsTab]}`}
+        onSubmit={(values: AdvancedSearchValues) => onSearch(values, primaryResultsTab)}
       />
       <ActionPanel.Submenu title="Search in" shortcut={SEARCH_IN_SHORTCUT}>
         {RESULTS_TABS.map((resultsTab) => (
