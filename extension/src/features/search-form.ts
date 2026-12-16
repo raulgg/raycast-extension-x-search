@@ -1,6 +1,6 @@
 import { parseCalendarDay } from "./calendar-day";
 import { NOT_A_WHOLE_NUMBER } from "./failure-messages";
-import { ANY_LANGUAGE, parseLanguageCode } from "./languages";
+import { ANY_LANGUAGE, parseLanguageCode, type LanguageCode } from "./languages";
 import { parseFilterMode, type FilterMode, type SearchConditions } from "./search-conditions";
 import { parseWholeNumberText } from "./whole-number";
 import { splitSpaceOrCommaItems, splitWords } from "./word-lists";
@@ -83,4 +83,39 @@ export function convertFormToSearchConditions(values: AdvancedSearchValues): Sea
     fromDate: values.fromDate ?? null,
     toDate: values.toDate ?? null,
   };
+}
+
+/** The inverse of convertFormToSearchConditions: converting the values back gives the same search conditions. */
+export function convertSearchConditionsToAdvancedSearchValues(conditions: SearchConditions): AdvancedSearchValues {
+  return {
+    allWords: joinWithSpaces(conditions.allWords),
+    exactPhrase: conditions.exactPhrase,
+    anyWords: joinWithSpaces(conditions.anyWords),
+    noneWords: joinWithSpaces(conditions.noneWords),
+    hashtags: joinWithSpaces(conditions.hashtags),
+    language: writeLanguageFieldValue(conditions.language),
+    fromAccounts: joinWithSpaces(conditions.fromAccounts),
+    toAccounts: joinWithSpaces(conditions.toAccounts),
+    mentionedAccounts: joinWithSpaces(conditions.mentionedAccounts),
+    replies: conditions.replies,
+    links: conditions.links,
+    minReplies: writeMinimumCountText(conditions.minReplies),
+    minLikes: writeMinimumCountText(conditions.minLikes),
+    minReposts: writeMinimumCountText(conditions.minReposts),
+    fromDate: conditions.fromDate,
+    toDate: conditions.toDate,
+  };
+}
+
+/** Both splitWords and splitSpaceOrCommaItems split on spaces. */
+function joinWithSpaces(items: string[]): string {
+  return items.join(" ");
+}
+
+function writeLanguageFieldValue(language: LanguageCode | null): string {
+  return language ?? ANY_LANGUAGE;
+}
+
+function writeMinimumCountText(count: number | null): string {
+  return count === null ? "" : String(count);
 }
