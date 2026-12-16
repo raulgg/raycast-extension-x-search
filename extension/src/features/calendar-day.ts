@@ -17,7 +17,9 @@ export function parseCalendarDay(value: string): Date | null {
 
 const FIRST_PICKABLE_YEAR = 2006;
 
-export function buildPickableDateRange(): { min: Date; max: Date } {
+export type PickableDateRange = { min: Date; max: Date };
+
+export function buildPickableDateRange(): PickableDateRange {
   const today = new Date();
   return {
     min: new Date(FIRST_PICKABLE_YEAR, 0, 1),

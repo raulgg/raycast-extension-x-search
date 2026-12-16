@@ -1,3 +1,4 @@
+import { buildPickableDateRange, formatCalendarDay } from "./calendar-day";
 import { FILTER_MODES } from "./search-conditions";
 import { SEARCH_DESTINATIONS } from "./search-destination";
 import { RESULTS_TABS } from "./search-link";
@@ -23,6 +24,8 @@ export function describeSearchProblem(problem: SearchProblem): string {
       return NOT_A_WHOLE_NUMBER;
     case "notCalendarDay":
       return "Use a calendar day in YYYY-MM-DD format";
+    case "notPickableCalendarDay":
+      return `Use a day from ${formatCalendarDay(buildPickableDateRange().min)} through today`;
     case "unknownLanguage":
       return "Use a two-letter ISO 639-1 language code that X supports";
     case "unknownFilterMode":
@@ -46,6 +49,7 @@ function findRequestFieldName(problem: SearchProblem): keyof SearchLinkRequest {
       return "fromDate";
     case "notWholeNumber":
     case "notCalendarDay":
+    case "notPickableCalendarDay":
     case "unknownFilterMode":
       return problem.field;
     case "unknownLanguage":

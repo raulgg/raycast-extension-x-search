@@ -6,6 +6,7 @@ test.each<{ problem: SearchProblem; field: string }>([
   { problem: { kind: "fromDateAfterToDate" }, field: "fromDate" },
   { problem: { kind: "notWholeNumber", field: "minLikes" }, field: "minLikes" },
   { problem: { kind: "notCalendarDay", field: "toDate" }, field: "toDate" },
+  { problem: { kind: "notPickableCalendarDay", field: "fromDate" }, field: "fromDate" },
   { problem: { kind: "unknownLanguage" }, field: "requestedLanguage" },
   { problem: { kind: "unknownFilterMode", field: "links" }, field: "links" },
   { problem: { kind: "unknownResultsTab" }, field: "requestedResultsTab" },

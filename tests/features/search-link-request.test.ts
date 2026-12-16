@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
 import {
   convertRequestToSearchConditions,
   findProblemsInSearchLinkRequest,
@@ -184,6 +184,109 @@ test("finds fields sent as the wrong type and leaves them out of the search quer
     { kind: "unknownResultsTab" },
   ]);
   expect(searchQuery).toBe("cats");
+});
+
+test("accepts the first pickable day and today for Advanced Search", () => {
+  vi.useFakeTimers();
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  vi.setSystemTime(new Date(2026, 11, 16, 23, 30));
+  const request: SearchLinkRequest = {
+    allWords: ["cats"],
+    fromDate: "2006-01-01",
+    toDate: "2026-12-16",
+    requestedDestination: "advanced-search",
+  };
+
+  const problems = findProblemsInSearchLinkRequest(request);
+  const searchQuery = writeSearchQuery(convertRequestToSearchConditions(request));
+
+  expect(problems).toEqual([]);
+  expect(searchQuery).toBe("cats until:2026-12-17 since:2006-01-01");
+});
+
+test("finds a day before 2006 and a day after today for Advanced Search, in field order", () => {
+  vi.useFakeTimers();
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  vi.setSystemTime(new Date(2026, 11, 16, 23, 30));
+  const request: SearchLinkRequest = {
+    allWords: ["cats"],
+    fromDate: "2005-12-31",
+    toDate: "2026-12-17",
+    requestedDestination: "advanced-search",
+  };
+
+  const problems = findProblemsInSearchLinkRequest(request);
+  const searchQuery = writeSearchQuery(convertRequestToSearchConditions(request));
+
+  expect(problems).toEqual([
+    { kind: "notPickableCalendarDay", field: "fromDate" },
+    { kind: "notPickableCalendarDay", field: "toDate" },
+  ]);
+  expect(searchQuery).toBe("cats until:2026-12-18 since:2005-12-31");
+});
+
+test("reports a day that is not on the calendar before an unpickable day", () => {
+  vi.useFakeTimers();
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  vi.setSystemTime(new Date(2026, 11, 16, 23, 30));
+  const request: SearchLinkRequest = {
+    allWords: ["cats"],
+    fromDate: "2005-02-30",
+    toDate: "2026-12-17",
+    requestedDestination: "advanced-search",
+  };
+
+  const problems = findProblemsInSearchLinkRequest(request);
+  const searchQuery = writeSearchQuery(convertRequestToSearchConditions(request));
+
+  expect(problems).toEqual([
+    { kind: "notCalendarDay", field: "fromDate" },
+    { kind: "notPickableCalendarDay", field: "toDate" },
+  ]);
+  expect(searchQuery).toBe("cats until:2026-12-18");
+});
+
+test.each<{ name: string; request: SearchLinkRequest }>([
+  {
+    name: "the preferred browser",
+    request: {
+      allWords: ["cats"],
+      fromDate: "2005-12-31",
+      toDate: "2026-12-17",
+      requestedDestination: "browser",
+    },
+  },
+  {
+    name: "an omitted search destination",
+    request: { allWords: ["cats"], fromDate: "2005-12-31", toDate: "2026-12-17" },
+  },
+  {
+    name: "link in reply",
+    request: {
+      allWords: ["cats"],
+      fromDate: "2005-12-31",
+      toDate: "2026-12-17",
+      requestedDestination: "link-in-reply",
+    },
+  },
+])("keeps a day before 2006 and a day after today for $name", ({ request }) => {
+  vi.useFakeTimers();
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  vi.setSystemTime(new Date(2026, 11, 16, 23, 30));
+
+  const problems = findProblemsInSearchLinkRequest(request);
+  const searchQuery = writeSearchQuery(convertRequestToSearchConditions(request));
+
+  expect(problems).toEqual([]);
+  expect(searchQuery).toBe("cats until:2026-12-18 since:2005-12-31");
 });
 
 test("finds every search problem in field order", () => {
