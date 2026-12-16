@@ -6,7 +6,7 @@ test.each([
   ["the argument when root search text is missing", undefined, " from:X cats ", "from:X cats"],
   ["blank root search text over a filled argument", " ", "from:X", ""],
 ])("quick search uses %s", (_name, fallbackText, argument, expected) => {
-  const query = resolveQuickSearchQuery(fallbackText, argument);
+  const searchQuery = resolveQuickSearchQuery(fallbackText, argument);
 
-  expect(query).toBe(expected);
+  expect(searchQuery).toBe(expected);
 });

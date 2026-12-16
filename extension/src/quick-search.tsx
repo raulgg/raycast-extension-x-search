@@ -6,14 +6,14 @@ import { openSearchLink } from "./lib/open-search-link";
 import { readPreferredTab } from "./lib/preferences";
 
 export default async function QuickSearchCommand(props: LaunchProps<{ arguments: Arguments.QuickSearch }>) {
-  const query = resolveQuickSearchQuery(props.fallbackText, props.arguments.query);
-  const searchLink = buildSearchLink(query, readPreferredTab());
+  const searchQuery = resolveQuickSearchQuery(props.fallbackText, props.arguments.query);
+  const searchLink = buildSearchLink(searchQuery, readPreferredTab());
   if (searchLink === null) {
     await showToast({ style: Toast.Style.Failure, title: NOTHING_TO_SEARCH });
     return;
   }
-  const opened = await openSearchLink(searchLink);
-  if (!opened) {
+  const hasOpened = await openSearchLink(searchLink);
+  if (!hasOpened) {
     await showHUD(SEARCH_LINK_DID_NOT_OPEN);
   }
 }

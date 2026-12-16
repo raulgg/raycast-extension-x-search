@@ -1,6 +1,6 @@
 import { parseCalendarDay } from "./calendar-day";
 import { ANY_LANGUAGE } from "./languages";
-import { wholeNumberDigits } from "./whole-number";
+import { parseWholeNumberDigits } from "./whole-number";
 
 export const FILTER_MODES = ["include", "only", "exclude"] as const;
 
@@ -27,7 +27,7 @@ export type AdvancedSearchValues = {
 
 export type AdvancedSearchDraft = Partial<Record<keyof AdvancedSearchValues, unknown>>;
 
-function draftText(value: unknown, fallback = ""): string {
+function parseDraftText(value: unknown, fallback = ""): string {
   return typeof value === "string" ? value : fallback;
 }
 
@@ -45,38 +45,38 @@ export function parseFilterMode(value: unknown): FilterMode {
   return isFilterMode(value) ? value : "include";
 }
 
-export function restoreForm(draft: AdvancedSearchDraft = {}): AdvancedSearchValues {
+export function restoreAdvancedSearchValues(draft: AdvancedSearchDraft = {}): AdvancedSearchValues {
   return {
-    allWords: draftText(draft.allWords),
-    exactPhrase: draftText(draft.exactPhrase),
-    anyWords: draftText(draft.anyWords),
-    noneWords: draftText(draft.noneWords),
-    hashtags: draftText(draft.hashtags),
-    language: draftText(draft.language, ANY_LANGUAGE),
-    fromAccounts: draftText(draft.fromAccounts),
-    toAccounts: draftText(draft.toAccounts),
-    mentionedAccounts: draftText(draft.mentionedAccounts),
+    allWords: parseDraftText(draft.allWords),
+    exactPhrase: parseDraftText(draft.exactPhrase),
+    anyWords: parseDraftText(draft.anyWords),
+    noneWords: parseDraftText(draft.noneWords),
+    hashtags: parseDraftText(draft.hashtags),
+    language: parseDraftText(draft.language, ANY_LANGUAGE),
+    fromAccounts: parseDraftText(draft.fromAccounts),
+    toAccounts: parseDraftText(draft.toAccounts),
+    mentionedAccounts: parseDraftText(draft.mentionedAccounts),
     replies: parseFilterMode(draft.replies),
     links: parseFilterMode(draft.links),
-    minReplies: draftText(draft.minReplies),
-    minLikes: draftText(draft.minLikes),
-    minReposts: draftText(draft.minReposts),
+    minReplies: parseDraftText(draft.minReplies),
+    minLikes: parseDraftText(draft.minLikes),
+    minReposts: parseDraftText(draft.minReposts),
     fromDate: parseDraftDay(draft.fromDate),
     toDate: parseDraftDay(draft.toDate),
   };
 }
 
-export function validateWholeNumber(value: string | undefined): string | undefined {
+export function validateMinimumCountText(value: string | undefined): string | undefined {
   if (value === undefined || value === "") return undefined;
-  if (wholeNumberDigits(value) === null) return "Use a whole number";
+  if (parseWholeNumberDigits(value) === null) return "Use a whole number";
   return undefined;
 }
 
-function startOfCalendarDay(date: Date): number {
+function computeCalendarDayStartMilliseconds(date: Date): number {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
 }
 
 export function isFromDateAfterToDate(fromDate: Date | null | undefined, toDate: Date | null | undefined): boolean {
   if (fromDate == null || toDate == null) return false;
-  return startOfCalendarDay(fromDate) > startOfCalendarDay(toDate);
+  return computeCalendarDayStartMilliseconds(fromDate) > computeCalendarDayStartMilliseconds(toDate);
 }
