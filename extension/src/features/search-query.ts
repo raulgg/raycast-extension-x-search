@@ -1,14 +1,18 @@
 import { formatCalendarDay, addOneCalendarDay } from "./calendar-day";
 import { type LanguageCode } from "./languages";
 import { type FilterMode, type SearchConditions } from "./search-conditions";
-import { dropEmptyStrings } from "./word-lists";
+import { splitSpaceOrCommaItems, splitWords } from "./word-lists";
 
 const LEADING_MINUSES = /^-+/;
 const LEADING_HASH_MARKS = /^#+/;
 const LEADING_AT_SIGNS = /^@+/;
 
-function stripLeading(words: string[], leadingMarks: RegExp): string[] {
-  return dropEmptyStrings(words.map((word) => word.replace(leadingMarks, "")));
+function dropEmptyQueryParts(queryParts: string[]): string[] {
+  return queryParts.filter((queryPart) => queryPart !== "");
+}
+
+function stripLeading(items: string[], leadingMarks: RegExp): string[] {
+  return items.map((item) => item.replace(leadingMarks, "")).filter((item) => item !== "");
 }
 
 function writeOrGroup(items: string[]): string {
@@ -45,8 +49,12 @@ function writeAccountsPart(accounts: string[], writeAccount: (account: string) =
   return writeOrGroup(stripLeading(accounts, LEADING_AT_SIGNS).map(writeAccount));
 }
 
+function isPositiveWholeNumber(count: number | null): count is number {
+  return count !== null && Number.isSafeInteger(count) && count > 0;
+}
+
 function writeMinimumCountPart(operator: string, minimumCount: number | null): string {
-  if (minimumCount === null || minimumCount === 0) return "";
+  if (!isPositiveWholeNumber(minimumCount)) return "";
   return `${operator}:${minimumCount}`;
 }
 
@@ -73,14 +81,21 @@ function writeFilterPart(name: string, mode: FilterMode): string {
 }
 
 export function writeSearchQuery(conditions: SearchConditions): string {
-  const otherParts = dropEmptyStrings([
+  const allWords = conditions.allWords.flatMap(splitWords);
+  const anyWords = conditions.anyWords.flatMap(splitWords);
+  const noneWords = conditions.noneWords.flatMap(splitWords);
+  const hashtags = conditions.hashtags.flatMap(splitSpaceOrCommaItems);
+  const fromAccounts = conditions.fromAccounts.flatMap(splitSpaceOrCommaItems);
+  const toAccounts = conditions.toAccounts.flatMap(splitSpaceOrCommaItems);
+  const mentionedAccounts = conditions.mentionedAccounts.flatMap(splitSpaceOrCommaItems);
+  const otherParts = dropEmptyQueryParts([
     writeExactPhrasePart(conditions.exactPhrase),
-    writeAnyWordsPart(conditions.anyWords),
-    writeNoneWordsPart(conditions.noneWords),
-    writeHashtagsPart(conditions.hashtags),
-    writeAccountsPart(conditions.fromAccounts, (account) => `from:${account}`),
-    writeAccountsPart(conditions.toAccounts, (account) => `to:${account}`),
-    writeAccountsPart(conditions.mentionedAccounts, (account) => `@${account}`),
+    writeAnyWordsPart(anyWords),
+    writeNoneWordsPart(noneWords),
+    writeHashtagsPart(hashtags),
+    writeAccountsPart(fromAccounts, (account) => `from:${account}`),
+    writeAccountsPart(toAccounts, (account) => `to:${account}`),
+    writeAccountsPart(mentionedAccounts, (account) => `@${account}`),
     writeMinimumCountPart("min_replies", conditions.minReplies),
     writeMinimumCountPart("min_faves", conditions.minLikes),
     writeMinimumCountPart("min_retweets", conditions.minReposts),
@@ -90,5 +105,5 @@ export function writeSearchQuery(conditions: SearchConditions): string {
     writeFilterPart("replies", conditions.replies),
     writeFilterPart("links", conditions.links),
   ]);
-  return dropEmptyStrings([writeAllWordsPart(conditions.allWords, otherParts.length > 0), ...otherParts]).join(" ");
+  return dropEmptyQueryParts([writeAllWordsPart(allWords, otherParts.length > 0), ...otherParts]).join(" ");
 }

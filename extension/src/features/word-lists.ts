@@ -1,14 +1,14 @@
 const WORD_SEPARATOR = /\s+/;
-const LIST_ITEM_SEPARATOR = /[\s,]+/;
+const SPACE_OR_COMMA_SEPARATOR = /[\s,]+/;
+
+function dropEmptyItems(items: string[]): string[] {
+  return items.filter((item) => item !== "");
+}
 
 export function splitWords(text: string): string[] {
-  return dropEmptyStrings(text.split(WORD_SEPARATOR));
+  return dropEmptyItems(text.split(WORD_SEPARATOR));
 }
 
-export function splitListItems(text: string): string[] {
-  return dropEmptyStrings(text.split(LIST_ITEM_SEPARATOR));
-}
-
-export function dropEmptyStrings(parts: string[]): string[] {
-  return parts.filter((part) => part !== "");
+export function splitSpaceOrCommaItems(text: string): string[] {
+  return dropEmptyItems(text.split(SPACE_OR_COMMA_SEPARATOR));
 }

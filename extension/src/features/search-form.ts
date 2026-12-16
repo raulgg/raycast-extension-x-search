@@ -2,7 +2,7 @@ import { parseCalendarDay } from "./calendar-day";
 import { ANY_LANGUAGE, isLanguageCode, type LanguageCode } from "./languages";
 import { isFilterMode, type FilterMode, type SearchConditions } from "./search-conditions";
 import { parseWholeNumberText } from "./whole-number";
-import { splitListItems, splitWords } from "./word-lists";
+import { splitSpaceOrCommaItems, splitWords } from "./word-lists";
 
 export type AdvancedSearchValues = {
   allWords: string;
@@ -77,11 +77,11 @@ export function convertFormToSearchConditions(values: AdvancedSearchValues): Sea
     exactPhrase: values.exactPhrase,
     anyWords: splitWords(values.anyWords),
     noneWords: splitWords(values.noneWords),
-    hashtags: splitListItems(values.hashtags),
+    hashtags: splitSpaceOrCommaItems(values.hashtags),
     language: parseLanguageCode(values.language),
-    fromAccounts: splitListItems(values.fromAccounts),
-    toAccounts: splitListItems(values.toAccounts),
-    mentionedAccounts: splitListItems(values.mentionedAccounts),
+    fromAccounts: splitSpaceOrCommaItems(values.fromAccounts),
+    toAccounts: splitSpaceOrCommaItems(values.toAccounts),
+    mentionedAccounts: splitSpaceOrCommaItems(values.mentionedAccounts),
     replies: values.replies,
     links: values.links,
     minReplies: parseWholeNumberText(values.minReplies),
