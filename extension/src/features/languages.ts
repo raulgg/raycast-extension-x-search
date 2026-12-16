@@ -53,8 +53,13 @@ const LANGUAGE_CODES = [
 export type LanguageCode = (typeof LANGUAGE_CODES)[number];
 
 /** False for ANY_LANGUAGE, which is no language code. */
-export function isLanguageCode(value: string): value is LanguageCode {
+export function isLanguageCode(value: unknown): value is LanguageCode {
   return LANGUAGE_CODES.some((code) => code === value);
+}
+
+/** Returns null for ANY_LANGUAGE and for any value that is not a language code. */
+export function parseLanguageCode(value: unknown): LanguageCode | null {
+  return isLanguageCode(value) ? value : null;
 }
 
 const englishLanguageNames = new Intl.DisplayNames(["en"], { type: "language" });
