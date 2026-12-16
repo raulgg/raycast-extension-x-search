@@ -107,7 +107,7 @@ export function convertSearchConditionsToAdvancedSearchValues(conditions: Search
   };
 }
 
-/** Both splitWords and splitListItems split on spaces. */
+/** Both splitWords and splitSpaceOrCommaItems split on spaces. */
 function joinWithSpaces(items: string[]): string {
   return items.join(" ");
 }
