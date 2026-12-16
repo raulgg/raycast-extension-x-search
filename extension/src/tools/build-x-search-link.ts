@@ -1,6 +1,6 @@
 import { type Tool } from "@raycast/api";
 import { describeSearchProblemWithField, NO_SEARCH_CONDITIONS_IN_REQUEST } from "../features/failure-messages";
-import { type SearchDestination } from "../features/search-destination";
+import { type OpenableSearchDestination, type SearchDestination } from "../features/search-destination";
 import { buildSearch, RESULTS_TAB_TITLES, type BuiltSearch, type ResultsTab } from "../features/search-link";
 import {
   convertRequestToSearchConditions,
@@ -14,7 +14,7 @@ import { openSearchLink } from "../lib/open-search-link";
 import { readPreferredTab } from "../lib/preferences";
 
 /** What the AI tool reports to Raycast AI: the built search, and the search destination that opened, or null when nothing opened. */
-type SearchLinkReport = BuiltSearch & { openedDestination: SearchDestination | null };
+type SearchLinkReport = BuiltSearch & { openedDestination: OpenableSearchDestination | null };
 
 /** A search that builds, with the results tab and the search destination the request resolves to. */
 type ResolvedSearch = { builtSearch: BuiltSearch; resultsTab: ResultsTab; searchDestination: SearchDestination };
@@ -25,7 +25,7 @@ type SearchBuildResult = ResolvedSearch | { failureMessage: string };
 const OPEN_SEARCH_QUESTION = "Open this search on x.com?";
 
 /**
- * Turn a description of the posts you want into an X search query and a search link, then open it on x.com, or open Advanced Search with the search filled in.
+ * Turn a description of the posts you want into an X search query and a search link, then open it on x.com, open Advanced Search with the search filled in, or give only the search link.
  * Most requests name only search conditions: leave requestedResultsTab, requestedLanguage, and requestedDestination out unless the request names a results tab, a language, or where the search goes.
  * openedDestination is the search destination that opened, or null when nothing opened. It doesn't read posts.
  */
@@ -37,7 +37,8 @@ export default async function fulfillSearchLinkRequest(request: SearchLinkReques
 
 /**
  * Asks only before opening a search that builds in the preferred browser, so search problems reach Raycast AI as a failed tool call.
- * Advanced Search opens without asking, because the extension user still chooses whether to search. Raycast's tool permissions decide whether the card shows.
+ * Advanced Search opens without asking, because the extension user still chooses whether to search. Link in reply opens nothing, so it asks nothing.
+ * Raycast's tool permissions decide whether the card shows.
  */
 export const confirmation: Tool.Confirmation<SearchLinkRequest> = async (request) => {
   const searchBuildResult = buildRequestedSearch(request);
@@ -52,12 +53,12 @@ export const confirmation: Tool.Confirmation<SearchLinkRequest> = async (request
   };
 };
 
-/** Opens the search in its search destination. Returns the search destination that opened, or null when nothing opened. */
+/** Sends the search to its search destination. Returns the search destination that opened, or null when nothing opened, as for Link in reply. */
 async function sendSearchToDestination(
   builtSearch: BuiltSearch,
   searchDestination: SearchDestination,
   request: SearchLinkRequest,
-): Promise<SearchDestination | null> {
+): Promise<OpenableSearchDestination | null> {
   switch (searchDestination) {
     case "browser": {
       const hasOpenedSearchLink = await openSearchLink(builtSearch.searchLink);
@@ -67,6 +68,8 @@ async function sendSearchToDestination(
       const hasOpenedAdvancedSearch = await openAdvancedSearch({ searchLinkRequest: request });
       return hasOpenedAdvancedSearch ? "advanced-search" : null;
     }
+    case "link-in-reply":
+      return null;
   }
 }
 

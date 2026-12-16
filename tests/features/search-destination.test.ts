@@ -4,6 +4,8 @@ import { isSearchDestination } from "@/features/search-destination";
 test.each([
   { value: "browser", isExpectedSearchDestination: true },
   { value: "advanced-search", isExpectedSearchDestination: true },
+  { value: "link-in-reply", isExpectedSearchDestination: true },
+  { value: "Link in reply", isExpectedSearchDestination: false },
   { value: "Advanced Search", isExpectedSearchDestination: false },
   { value: "", isExpectedSearchDestination: false },
   { value: null, isExpectedSearchDestination: false },
