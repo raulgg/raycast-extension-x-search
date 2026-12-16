@@ -63,27 +63,27 @@ export function findProblemsInSearchLinkRequest(request: SearchLinkRequest): Sea
   return problems.filter((problem) => problem !== null);
 }
 
-function findUnknownLanguage(language: string | undefined): SearchProblem | null {
+function findUnknownLanguage(language: unknown): SearchProblem | null {
   if (isMissing(language) || language === ANY_LANGUAGE || isLanguageCode(language)) return null;
   return { kind: "unknownLanguage" };
 }
 
-function findUnknownFilterMode(mode: FilterMode | undefined, field: FilterField): SearchProblem | null {
+function findUnknownFilterMode(mode: unknown, field: FilterField): SearchProblem | null {
   if (isMissing(mode) || isFilterMode(mode)) return null;
   return { kind: "unknownFilterMode", field };
 }
 
-function findNotWholeNumber(count: number | undefined, field: MinimumCountField): SearchProblem | null {
+function findNotWholeNumber(count: unknown, field: MinimumCountField): SearchProblem | null {
   if (isMissing(count) || isWholeNumber(count)) return null;
   return { kind: "notWholeNumber", field };
 }
 
-function findNotCalendarDay(day: string | undefined, field: CalendarDayField): SearchProblem | null {
+function findNotCalendarDay(day: unknown, field: CalendarDayField): SearchProblem | null {
   if (isMissing(day) || parseRequestDay(day) !== null) return null;
   return { kind: "notCalendarDay", field };
 }
 
-function findUnknownResultsTab(resultsTab: ResultsTab | undefined): SearchProblem | null {
+function findUnknownResultsTab(resultsTab: unknown): SearchProblem | null {
   if (isMissing(resultsTab) || isResultsTab(resultsTab)) return null;
   return { kind: "unknownResultsTab" };
 }
@@ -99,7 +99,7 @@ export function convertRequestToSearchConditions(request: SearchLinkRequest): Se
     anyWords: splitRequestList(request.anyWords, splitWords),
     noneWords: splitRequestList(request.noneWords, splitWords),
     hashtags: splitRequestList(request.hashtags, splitListItems),
-    language: parseLanguageCode(request.requestedLanguage ?? ANY_LANGUAGE),
+    language: parseLanguageCode(request.requestedLanguage),
     fromAccounts: splitRequestList(request.fromAccounts, splitListItems),
     toAccounts: splitRequestList(request.toAccounts, splitListItems),
     mentionedAccounts: splitRequestList(request.mentionedAccounts, splitListItems),
@@ -127,14 +127,14 @@ function isMissing(value: unknown): value is undefined | null {
   return value === undefined || value === null;
 }
 
-function isWholeNumber(count: number): boolean {
-  return Number.isSafeInteger(count) && count >= 0;
+function isWholeNumber(count: unknown): count is number {
+  return typeof count === "number" && Number.isSafeInteger(count) && count >= 0;
 }
 
-function parseRequestCount(count: number | undefined): number | null {
-  return !isMissing(count) && isWholeNumber(count) ? count : null;
+function parseRequestCount(count: unknown): number | null {
+  return isWholeNumber(count) ? count : null;
 }
 
-function parseRequestDay(day: string | undefined): Date | null {
+function parseRequestDay(day: unknown): Date | null {
   return typeof day === "string" ? parseCalendarDay(day) : null;
 }

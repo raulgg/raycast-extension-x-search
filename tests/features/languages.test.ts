@@ -56,6 +56,8 @@ test.each([
   ["any language", "", false],
   ["an unknown code", "xx", false],
   ["an uppercase code", "EN", false],
+  ["a missing value", undefined, false],
+  ["a number", 1, false],
 ])("recognizes %s", (_name, value, isExpectedLanguageCode) => {
   const isCode = isLanguageCode(value);
 

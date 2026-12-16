@@ -154,6 +154,31 @@ test.each([
   expect(problems).toEqual([problem]);
 });
 
+test("finds fields sent as the wrong type and leaves them out of the search query", () => {
+  const request = castToSearchLinkRequest({
+    allWords: ["cats"],
+    requestedLanguage: 1,
+    replies: true,
+    links: 1,
+    minLikes: "100",
+    fromDate: 20261101,
+    requestedResultsTab: false,
+  });
+
+  const problems = findProblemsInSearchLinkRequest(request);
+  const searchQuery = writeSearchQuery(convertRequestToSearchConditions(request));
+
+  expect(problems).toEqual([
+    { kind: "unknownLanguage" },
+    { kind: "unknownFilterMode", field: "replies" },
+    { kind: "unknownFilterMode", field: "links" },
+    { kind: "notWholeNumber", field: "minLikes" },
+    { kind: "notCalendarDay", field: "fromDate" },
+    { kind: "unknownResultsTab" },
+  ]);
+  expect(searchQuery).toBe("cats");
+});
+
 test("finds every search problem in field order", () => {
   const request = castToSearchLinkRequest({
     requestedResultsTab: "for-you",
