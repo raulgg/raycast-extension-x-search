@@ -35,8 +35,7 @@ const OPEN_SEARCH_QUESTION = "Open this search on x.com?";
 /**
  * Turn a description of the posts you want into an X search query and a search link, then open it on x.com, open Advanced Search with the search filled in, or give only the search link.
  * Most requests name only search conditions: leave requestedResultsTab, requestedLanguage, and requestedDestination out unless the request names a results tab, a language, or where the search goes.
- * A results tab and a search destination are independent. Include a results tab the request names, such as latest, even for Link in reply, and leave requestedResultsTab out otherwise.
- * destinationOutcome is opened-browser, failed-to-open-browser, opened-advanced-search, failed-to-open-advanced-search, or link-in-reply. A failed open still returns the search link and the search query. It doesn't read posts.
+ * The search opens in the preferred browser unless the extension user asks otherwise. The returned destinationOutcome describes what opened or failed. The search link and search query are always returned for a built search. It doesn't read posts.
  */
 export default async function fulfillSearchLinkRequest(request: SearchLinkRequest): Promise<SearchLinkReport> {
   const { builtSearch, searchDestination } = buildRequestedSearchOrThrow(request);
