@@ -2,10 +2,7 @@
 
 ## [Build X Search Link AI Tool] - {PR_MERGE_DATE}
 
-- Mention `@x-search` in Raycast AI and describe the posts you want. The Build X Search Link AI tool writes the search query and its search link, then opens it on x.com. Raycast may ask before it opens, depending on your tool permissions. It does not read posts.
-- Ask for Advanced Search, such as "set up an advanced search for…" or "let me edit…", and it opens with the search filled in, ready to edit before you search.
-- Ask for the link inline, such as "just the link" or "don't open it", and Raycast AI gives the search link and search query in its reply without opening anything.
-- If your request names no search conditions, such as "find me some posts", Raycast AI asks which posts you want instead of guessing.
+- Mention `@x-search` and describe the posts you want. X Search writes the search query and its search link, then opens it on x.com, opens Advanced Search filled in so you can edit it, or gives only the link. Raycast may ask before it opens x.com. It does not read posts. If you don't say which posts you want, Raycast AI asks instead of guessing.
 - Copy Query is now Copy Search Query, and Minimum likes matches the other minimum fields. A minimum count too large for X to read now asks for a whole number.
 
 ## [Past Dates Only] - 2026-12-09
