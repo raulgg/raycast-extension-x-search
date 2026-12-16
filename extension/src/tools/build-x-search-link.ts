@@ -37,7 +37,8 @@ export default async function fulfillSearchLinkRequest(request: SearchLinkReques
 
 /**
  * Asks only before opening a search that builds in the preferred browser, so search problems reach Raycast AI as a failed tool call.
- * Advanced Search opens without asking, because the extension user still chooses whether to search. Raycast's tool permissions decide whether the card shows.
+ * Advanced Search opens without asking, because the extension user still chooses whether to search. Link in reply opens nothing, so it asks nothing.
+ * Raycast's tool permissions decide whether the card shows.
  */
 export const confirmation: Tool.Confirmation<SearchLinkRequest> = async (request) => {
   const searchBuildResult = buildRequestedSearch(request);
@@ -52,7 +53,7 @@ export const confirmation: Tool.Confirmation<SearchLinkRequest> = async (request
   };
 };
 
-/** Opens the search in its search destination. Returns the search destination that opened, or null when nothing opened, as for Link in reply. */
+/** Sends the search to its search destination. Returns the search destination that opened, or null when nothing opened, as for Link in reply. */
 async function sendSearchToDestination(
   builtSearch: BuiltSearch,
   searchDestination: SearchDestination,

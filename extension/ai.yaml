@@ -272,6 +272,30 @@ evals:
             arguments:
               requestedDestination: link-in-reply
       - meetsCriteria: "Says the search opened on x.com"
+  - input: "@x-search search link for posts from nasa"
+    usedAsExample: false
+    mocks:
+      build-x-search-link:
+        searchQuery: "from:nasa"
+        searchLink: "https://x.com/search?q=from%3Anasa&src=typed_query&f=top"
+        openedDestination: "browser"
+    expected:
+      - callsTool:
+          name: build-x-search-link
+          arguments:
+            fromAccounts:
+              includes: nasa
+      - not:
+          callsTool:
+            name: build-x-search-link
+            arguments:
+              requestedDestination: advanced-search
+      - not:
+          callsTool:
+            name: build-x-search-link
+            arguments:
+              requestedDestination: link-in-reply
+      - meetsCriteria: "Says the search opened on x.com"
   - input: "@x-search set up an advanced search for posts from raycast about AI extensions"
     mocks:
       build-x-search-link:
