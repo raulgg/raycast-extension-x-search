@@ -34,3 +34,12 @@ export function formatCalendarDay(value: Date): string {
   const day = String(value.getDate()).padStart(2, "0");
   return `${value.getFullYear()}-${month}-${day}`;
 }
+
+function computeCalendarDayStartMilliseconds(date: Date): number {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+}
+
+/** Compares calendar days only, so a later time on the same day is not after it. */
+export function isCalendarDayAfter(day: Date, otherDay: Date): boolean {
+  return computeCalendarDayStartMilliseconds(day) > computeCalendarDayStartMilliseconds(otherDay);
+}

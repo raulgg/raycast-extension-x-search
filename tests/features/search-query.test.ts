@@ -1,29 +1,8 @@
 import { expect, test } from "vitest";
+import { buildSearchConditions } from "../search-conditions";
 import { type SearchConditions } from "@/features/search-conditions";
-import { buildSearchLink } from "@/features/search-link";
+import { buildSearch } from "@/features/search-link";
 import { writeSearchQuery } from "@/features/search-query";
-
-function buildSearchConditions(overrides: Partial<SearchConditions> = {}): SearchConditions {
-  return {
-    allWords: [],
-    exactPhrase: "",
-    anyWords: [],
-    noneWords: [],
-    hashtags: [],
-    language: null,
-    fromAccounts: [],
-    toAccounts: [],
-    mentionedAccounts: [],
-    replies: "include",
-    links: "include",
-    minReplies: null,
-    minLikes: null,
-    minReposts: null,
-    fromDate: null,
-    toDate: null,
-    ...overrides,
-  };
-}
 
 test.each<[string, Partial<SearchConditions>, string]>([
   ["all of these words", { allWords: ["what's", "happening"] }, "what's happening"],
@@ -160,14 +139,12 @@ test("parenthesizes OR in all of these words only when another part exists", () 
   expect(withPhraseSearchQuery).toBe('(cats OR dogs) "happy hour" min_faves:10');
 });
 
-test("returns no search query and no search link for empty search conditions", () => {
+test("writes no search query for empty search conditions", () => {
   const empty = buildSearchConditions();
 
   const searchQuery = writeSearchQuery(empty);
-  const searchLink = buildSearchLink(searchQuery, "top");
 
   expect(searchQuery).toBe("");
-  expect(searchLink).toBeNull();
 });
 
 test.each<[string, Partial<SearchConditions>, string]>([
@@ -212,10 +189,10 @@ test("returns no search query and no search link when all of these words are emp
   const conditions = buildSearchConditions({ allWords: ["", ""] });
 
   const searchQuery = writeSearchQuery(conditions);
-  const searchLink = buildSearchLink(searchQuery, "top");
+  const builtSearch = buildSearch(searchQuery, "top");
 
   expect(searchQuery).toBe("");
-  expect(searchLink).toBeNull();
+  expect(builtSearch).toBeNull();
 });
 
 test("writes the remaining any-word when another entry is empty", () => {

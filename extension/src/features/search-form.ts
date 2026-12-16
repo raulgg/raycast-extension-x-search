@@ -1,4 +1,5 @@
 import { parseCalendarDay } from "./calendar-day";
+import { NOT_A_WHOLE_NUMBER } from "./failure-messages";
 import { ANY_LANGUAGE, isLanguageCode, type LanguageCode } from "./languages";
 import { isFilterMode, type FilterMode, type SearchConditions } from "./search-conditions";
 import { parseWholeNumberText } from "./whole-number";
@@ -62,7 +63,7 @@ export function restoreAdvancedSearchValues(draft: AdvancedSearchDraft = {}): Ad
 
 export function validateMinimumCountText(value: string | undefined): string | undefined {
   if (value === undefined || value === "") return undefined;
-  if (parseWholeNumberText(value) === null) return "Use a whole number";
+  if (parseWholeNumberText(value) === null) return NOT_A_WHOLE_NUMBER;
   return undefined;
 }
 
@@ -90,13 +91,4 @@ export function convertFormToSearchConditions(values: AdvancedSearchValues): Sea
     fromDate: values.fromDate ?? null,
     toDate: values.toDate ?? null,
   };
-}
-
-function computeCalendarDayStartMilliseconds(date: Date): number {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
-}
-
-export function isFromDateAfterToDate(fromDate: Date | null | undefined, toDate: Date | null | undefined): boolean {
-  if (fromDate == null || toDate == null) return false;
-  return computeCalendarDayStartMilliseconds(fromDate) > computeCalendarDayStartMilliseconds(toDate);
 }

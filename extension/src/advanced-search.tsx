@@ -8,31 +8,33 @@ import {
   WordsSection,
 } from "./components/form-sections";
 import { SearchActions } from "./components/search-actions";
-import { NOTHING_TO_SEARCH, SEARCH_LINK_DID_NOT_OPEN } from "./features/failure-messages";
+import { describeSearchProblem, NOTHING_TO_SEARCH, SEARCH_LINK_DID_NOT_OPEN } from "./features/failure-messages";
 import {
   convertFormToSearchConditions,
-  isFromDateAfterToDate,
   restoreAdvancedSearchValues,
   validateMinimumCountText,
   type AdvancedSearchDraft,
   type AdvancedSearchValues,
 } from "./features/search-form";
-import { buildSearchLink, type ResultsTab } from "./features/search-link";
+import { buildSearch, type ResultsTab } from "./features/search-link";
+import { findProblemsInSearchConditions } from "./features/search-problems";
 import { writeSearchQuery } from "./features/search-query";
 import { openSearchLink } from "./lib/open-search-link";
 import { readPreferredTab } from "./lib/preferences";
 
 async function openSearchFromForm(values: AdvancedSearchValues, resultsTab: ResultsTab): Promise<boolean> {
-  if (isFromDateAfterToDate(values.fromDate, values.toDate)) {
-    await showToast({ style: Toast.Style.Failure, title: "From is after To" });
+  const conditions = convertFormToSearchConditions(values);
+  const [firstProblem] = findProblemsInSearchConditions(conditions);
+  if (firstProblem !== undefined) {
+    await showToast({ style: Toast.Style.Failure, title: describeSearchProblem(firstProblem) });
     return false;
   }
-  const searchLink = buildSearchLink(writeSearchQuery(convertFormToSearchConditions(values)), resultsTab);
-  if (searchLink === null) {
+  const builtSearch = buildSearch(writeSearchQuery(conditions), resultsTab);
+  if (builtSearch === null) {
     await showToast({ style: Toast.Style.Failure, title: NOTHING_TO_SEARCH });
     return false;
   }
-  const hasOpened = await openSearchLink(searchLink);
+  const hasOpened = await openSearchLink(builtSearch.searchLink);
   if (!hasOpened) {
     await showToast({ style: Toast.Style.Failure, title: SEARCH_LINK_DID_NOT_OPEN });
     return false;
@@ -61,19 +63,13 @@ export default function AdvancedSearchCommand(props: LaunchProps<{ draftValues: 
     if (isValid !== true) return false;
     return openSearchFromForm(submitted, resultsTab);
   }
-  const searchQuery = writeSearchQuery(convertFormToSearchConditions(values));
-  const searchLink = buildSearchLink(searchQuery, preferredTab);
+  const builtSearch = buildSearch(writeSearchQuery(convertFormToSearchConditions(values)), preferredTab);
 
   return (
     <Form
       enableDrafts
       actions={
-        <SearchActions
-          searchQuery={searchQuery}
-          searchLink={searchLink}
-          preferredTab={preferredTab}
-          onSearch={openSearchIfFormIsValid}
-        />
+        <SearchActions builtSearch={builtSearch} preferredTab={preferredTab} onSearch={openSearchIfFormIsValid} />
       }
     >
       <WordsSection itemProps={itemProps} />
