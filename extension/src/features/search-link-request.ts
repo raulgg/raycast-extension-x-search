@@ -3,7 +3,7 @@ import { ANY_LANGUAGE, isLanguageCode, parseLanguageCode } from "./languages";
 import { isFilterMode, parseFilterMode, type FilterMode, type SearchConditions } from "./search-conditions";
 import { isResultsTab, type ResultsTab } from "./search-link";
 import { type CalendarDayField, type FilterField, type MinimumCountField, type SearchProblem } from "./search-problems";
-import { splitListItems, splitWords } from "./word-lists";
+import { splitSpaceOrCommaItems, splitWords } from "./word-lists";
 
 /** What Raycast AI asks X Search to build a search link for. Every field is optional. */
 export type SearchLinkRequest = {
@@ -98,11 +98,11 @@ export function convertRequestToSearchConditions(request: SearchLinkRequest): Se
     exactPhrase: typeof request.exactPhrase === "string" ? request.exactPhrase : "",
     anyWords: splitRequestList(request.anyWords, splitWords),
     noneWords: splitRequestList(request.noneWords, splitWords),
-    hashtags: splitRequestList(request.hashtags, splitListItems),
+    hashtags: splitRequestList(request.hashtags, splitSpaceOrCommaItems),
     language: parseLanguageCode(request.requestedLanguage),
-    fromAccounts: splitRequestList(request.fromAccounts, splitListItems),
-    toAccounts: splitRequestList(request.toAccounts, splitListItems),
-    mentionedAccounts: splitRequestList(request.mentionedAccounts, splitListItems),
+    fromAccounts: splitRequestList(request.fromAccounts, splitSpaceOrCommaItems),
+    toAccounts: splitRequestList(request.toAccounts, splitSpaceOrCommaItems),
+    mentionedAccounts: splitRequestList(request.mentionedAccounts, splitSpaceOrCommaItems),
     replies: parseFilterMode(request.replies),
     links: parseFilterMode(request.links),
     minReplies: parseRequestCount(request.minReplies),
