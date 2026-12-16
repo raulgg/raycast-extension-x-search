@@ -12,6 +12,7 @@ export type SearchProblem =
   | { kind: "fromDateAfterToDate" }
   | { kind: "notWholeNumber"; field: MinimumCountField }
   | { kind: "notCalendarDay"; field: CalendarDayField }
+  | { kind: "notPickableCalendarDay"; field: CalendarDayField }
   | { kind: "unknownLanguage" }
   | { kind: "unknownFilterMode"; field: FilterField }
   | { kind: "unknownResultsTab" }

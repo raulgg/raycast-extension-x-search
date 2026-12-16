@@ -1,4 +1,4 @@
-import { parseCalendarDay } from "./calendar-day";
+import { buildPickableDateRange, isCalendarDayAfter, parseCalendarDay, type PickableDateRange } from "./calendar-day";
 import { ANY_LANGUAGE, isLanguageCode, parseLanguageCode } from "./languages";
 import { isFilterMode, parseFilterMode, type FilterMode, type SearchConditions } from "./search-conditions";
 import { isSearchDestination, type SearchDestination } from "./search-destination";
@@ -56,13 +56,15 @@ const CALENDAR_DAY_FIELDS: readonly CalendarDayField[] = ["fromDate", "toDate"];
  * Lists every value X cannot search, in field order. The input schema limits the unions,
  * but Raycast AI's arguments are runtime input, so each value is checked again.
  * A field sent as null counts as missing, as in the converter.
+ * Advanced Search also rejects a calendar day its date fields cannot pick.
  */
 export function findProblemsInSearchLinkRequest(request: SearchLinkRequest): SearchProblem[] {
+  const pickableDateRange = request.requestedDestination === "advanced-search" ? buildPickableDateRange() : null;
   const problems = [
     findUnknownLanguage(request.requestedLanguage),
     ...FILTER_FIELDS.map((field) => findUnknownFilterMode(request[field], field)),
     ...MINIMUM_COUNT_FIELDS.map((field) => findNotWholeNumber(request[field], field)),
-    ...CALENDAR_DAY_FIELDS.map((field) => findNotCalendarDay(request[field], field)),
+    ...CALENDAR_DAY_FIELDS.map((field) => findCalendarDayProblem(request[field], field, pickableDateRange)),
     findUnknownResultsTab(request.requestedResultsTab),
     findUnknownSearchDestination(request.requestedDestination),
   ];
@@ -84,9 +86,19 @@ function findNotWholeNumber(count: unknown, field: MinimumCountField): SearchPro
   return { kind: "notWholeNumber", field };
 }
 
-function findNotCalendarDay(day: unknown, field: CalendarDayField): SearchProblem | null {
-  if (isMissing(day) || parseRequestDay(day) !== null) return null;
-  return { kind: "notCalendarDay", field };
+function findCalendarDayProblem(
+  day: unknown,
+  field: CalendarDayField,
+  pickableDateRange: PickableDateRange | null,
+): SearchProblem | null {
+  if (isMissing(day)) return null;
+  const calendarDay = parseRequestDay(day);
+  if (calendarDay === null) return { kind: "notCalendarDay", field };
+  if (pickableDateRange === null) return null;
+  const isBeforeFirstPickableDay = isCalendarDayAfter(pickableDateRange.min, calendarDay);
+  const isAfterLastPickableDay = isCalendarDayAfter(calendarDay, pickableDateRange.max);
+  if (isBeforeFirstPickableDay || isAfterLastPickableDay) return { kind: "notPickableCalendarDay", field };
+  return null;
 }
 
 function findUnknownResultsTab(resultsTab: unknown): SearchProblem | null {

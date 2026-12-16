@@ -16,7 +16,7 @@ Fill in any fields and search:
 - Accounts: posts from an account, in reply to an account, or mentioning one
 - Filters: include, only, or leave out replies and posts with links
 - Engagement: a minimum number of replies, likes, and reposts
-- Dates: posts published from one day to another, both days included
+- Dates: posts published from one day to another, both days included, from 2006-01-01 through today
 
 To open another results tab (Top, Latest, People, Media, or Lists), choose it under the "Search in..." action. Other actions include "Copy Search Query", which copies the search query the form writes, and "Copy Search Link".
 
