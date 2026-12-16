@@ -93,8 +93,8 @@ function findUnknownResultsTab(resultsTab: unknown): SearchProblem | null {
   return { kind: "unknownResultsTab" };
 }
 
-function findUnknownSearchDestination(destination: SearchDestination | undefined): SearchProblem | null {
-  if (isMissing(destination) || isSearchDestination(destination)) return null;
+function findUnknownSearchDestination(searchDestination: SearchDestination | undefined): SearchProblem | null {
+  if (isMissing(searchDestination) || isSearchDestination(searchDestination)) return null;
   return { kind: "unknownSearchDestination" };
 }
 

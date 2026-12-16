@@ -17,10 +17,10 @@ import { readPreferredTab } from "../lib/preferences";
 type SearchLinkReport = BuiltSearch & { openedDestination: SearchDestination | null };
 
 /** A search that builds, with the results tab and the search destination the request resolves to. */
-type RequestedSearch = { builtSearch: BuiltSearch; resultsTab: ResultsTab; searchDestination: SearchDestination };
+type ResolvedSearch = { builtSearch: BuiltSearch; resultsTab: ResultsTab; searchDestination: SearchDestination };
 
-/** A requested search, or the copy that tells Raycast AI what to fix. */
-type SearchBuildResult = RequestedSearch | { failureMessage: string };
+/** A resolved search, or the copy that tells Raycast AI what to fix. */
+type SearchBuildResult = ResolvedSearch | { failureMessage: string };
 
 const OPEN_SEARCH_QUESTION = "Open this search on x.com?";
 
@@ -88,7 +88,7 @@ function describeSearchProblemsForRaycastAi(problems: SearchProblem[]): string {
 }
 
 /** Throws the failure copy, so Raycast AI gets a failed tool call it can fix and retry. */
-function buildRequestedSearchOrThrow(request: SearchLinkRequest): RequestedSearch {
+function buildRequestedSearchOrThrow(request: SearchLinkRequest): ResolvedSearch {
   const searchBuildResult = buildRequestedSearch(request);
   if ("failureMessage" in searchBuildResult) throw new Error(searchBuildResult.failureMessage);
   return searchBuildResult;
