@@ -1,6 +1,6 @@
 # Testing
 
-The tests are Vitest unit tests for `extension/src/features/`. They live in `tests/features/` and import modules through the `@/` alias. The tests are the contract for the search query and the search link: each test name states one rule.
+The tests are Vitest unit tests for `extension/src/`. They live in `tests/` and import modules through the `@/` alias. The tests are the contract for the search query, the search link, and the search destination the AI tool reports: each test name states one rule.
 
 ## Rules
 

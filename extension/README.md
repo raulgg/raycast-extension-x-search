@@ -40,7 +40,7 @@ To get the search link without opening anything, ask for the link inline. Raycas
 
 Before it opens a search on x.com, depending on your Raycast tool permissions, Raycast may ask first and show the search query and results tab. Allow opens the search. If you deny it, the search doesn't open and Raycast AI gives no search link. To be asked again after choosing Always allow, remove the tool in Settings → AI → Tools → See Allow List.
 
-When the AI tool runs, Raycast AI replies with the search link and the search query. The AI tool does not read posts. It needs Raycast AI.
+When the AI tool runs, Raycast AI replies with the search link and the search query. If the preferred browser or Advanced Search doesn't open, the reply names which one failed. The AI tool does not read posts. It needs Raycast AI.
 
 ## Preferences
 

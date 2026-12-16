@@ -1,6 +1,6 @@
 import { type Tool } from "@raycast/api";
 import { describeSearchProblemWithField, EMPTY_SEARCH_QUERY } from "../features/failure-messages";
-import { type OpenableSearchDestination, type SearchDestination } from "../features/search-destination";
+import { type SearchDestination } from "../features/search-destination";
 import { buildSearch, RESULTS_TAB_TITLES, type BuiltSearch, type ResultsTab } from "../features/search-link";
 import {
   convertRequestToSearchConditions,
@@ -13,8 +13,16 @@ import { openAdvancedSearch } from "../lib/open-advanced-search";
 import { openSearchLink } from "../lib/open-search-link";
 import { readPreferredTab } from "../lib/preferences";
 
-/** What the AI tool reports to Raycast AI: the built search, and the search destination that opened, or null when nothing opened. */
-type SearchLinkReport = BuiltSearch & { openedDestination: OpenableSearchDestination | null };
+/** What happened when the AI tool sent the built search to its search destination. */
+type SearchDestinationOutcome =
+  | "opened-browser"
+  | "failed-to-open-browser"
+  | "opened-advanced-search"
+  | "failed-to-open-advanced-search"
+  | "link-in-reply";
+
+/** What the AI tool reports to Raycast AI: the built search, and what happened when that search was sent to its search destination. */
+type SearchLinkReport = BuiltSearch & { destinationOutcome: SearchDestinationOutcome };
 
 /** A search that builds, with the results tab and the search destination the request resolves to. */
 type ResolvedSearch = { builtSearch: BuiltSearch; resultsTab: ResultsTab; searchDestination: SearchDestination };
@@ -27,12 +35,12 @@ const OPEN_SEARCH_QUESTION = "Open this search on x.com?";
 /**
  * Turn a description of the posts you want into an X search query and a search link, then open it on x.com, open Advanced Search with the search filled in, or give only the search link.
  * Most requests name only search conditions: leave requestedResultsTab, requestedLanguage, and requestedDestination out unless the request names a results tab, a language, or where the search goes.
- * openedDestination is the search destination that opened, or null when nothing opened. It doesn't read posts.
+ * destinationOutcome is opened-browser, failed-to-open-browser, opened-advanced-search, failed-to-open-advanced-search, or link-in-reply. A failed open still returns the search link and the search query. It doesn't read posts.
  */
 export default async function fulfillSearchLinkRequest(request: SearchLinkRequest): Promise<SearchLinkReport> {
   const { builtSearch, searchDestination } = buildRequestedSearchOrThrow(request);
-  const openedDestination = await sendSearchToDestination(builtSearch, searchDestination, request);
-  return { ...builtSearch, openedDestination };
+  const destinationOutcome = await sendSearchToDestination(builtSearch, searchDestination, request);
+  return { ...builtSearch, destinationOutcome };
 }
 
 /**
@@ -53,23 +61,23 @@ export const confirmation: Tool.Confirmation<SearchLinkRequest> = async (request
   };
 };
 
-/** Sends the search to its search destination. Returns the search destination that opened, or null when nothing opened, as for Link in reply. */
+/** Sends the search to its search destination and returns what happened, including when the preferred browser or Advanced Search does not open. */
 async function sendSearchToDestination(
   builtSearch: BuiltSearch,
   searchDestination: SearchDestination,
   request: SearchLinkRequest,
-): Promise<OpenableSearchDestination | null> {
+): Promise<SearchDestinationOutcome> {
   switch (searchDestination) {
     case "browser": {
       const hasOpenedSearchLink = await openSearchLink(builtSearch.searchLink);
-      return hasOpenedSearchLink ? "browser" : null;
+      return hasOpenedSearchLink ? "opened-browser" : "failed-to-open-browser";
     }
     case "advanced-search": {
       const hasOpenedAdvancedSearch = await openAdvancedSearch({ searchLinkRequest: request });
-      return hasOpenedAdvancedSearch ? "advanced-search" : null;
+      return hasOpenedAdvancedSearch ? "opened-advanced-search" : "failed-to-open-advanced-search";
     }
     case "link-in-reply":
-      return null;
+      return "link-in-reply";
   }
 }
 
