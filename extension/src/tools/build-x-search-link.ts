@@ -1,5 +1,5 @@
 import { type Tool } from "@raycast/api";
-import { describeSearchProblemWithField, NO_SEARCH_CONDITIONS_IN_REQUEST } from "../features/failure-messages";
+import { describeSearchProblemWithField, EMPTY_SEARCH_QUERY } from "../features/failure-messages";
 import { type OpenableSearchDestination, type SearchDestination } from "../features/search-destination";
 import { buildSearch, RESULTS_TAB_TITLES, type BuiltSearch, type ResultsTab } from "../features/search-link";
 import {
@@ -80,7 +80,7 @@ function buildRequestedSearch(request: SearchLinkRequest): SearchBuildResult {
   if (problems.length > 0) return { failureMessage: describeSearchProblemsForRaycastAi(problems) };
   const resultsTab = request.requestedResultsTab ?? readPreferredTab();
   const builtSearch = buildSearch(writeSearchQuery(conditions), resultsTab);
-  if (builtSearch === null) return { failureMessage: NO_SEARCH_CONDITIONS_IN_REQUEST };
+  if (builtSearch === null) return { failureMessage: EMPTY_SEARCH_QUERY };
   const searchDestination = request.requestedDestination ?? "browser";
   return { builtSearch, resultsTab, searchDestination };
 }

@@ -5,6 +5,7 @@
 - Mention `@x-search` in Raycast AI and describe the posts you want. The Build X Search Link AI tool writes the search query and its search link, then opens it on x.com. Raycast may ask before it opens, depending on your tool permissions. It does not read posts.
 - Ask for Advanced Search, such as "set up an advanced search for…" or "let me edit…", and it opens with the search filled in, ready to edit before you search.
 - Ask for the link inline, such as "just the link" or "don't open it", and Raycast AI gives the search link and search query in its reply without opening anything.
+- If your request names no search conditions, such as "find me some posts", Raycast AI asks which posts you want instead of guessing.
 
 ## [Clearer Labels] - {PR_MERGE_DATE}
 
