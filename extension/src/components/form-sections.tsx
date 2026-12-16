@@ -1,6 +1,6 @@
 import { Form } from "@raycast/api";
 import { type useForm } from "@raycast/utils";
-import { findPickableDateRange } from "../features/calendar-day";
+import { buildPickableDateRange } from "../features/calendar-day";
 import { LANGUAGE_OPTIONS } from "../features/languages";
 import { FILTER_MODES, parseFilterMode, type AdvancedSearchValues, type FilterMode } from "../features/search-form";
 
@@ -152,7 +152,7 @@ export function EngagementSection({ itemProps }: SectionProps) {
 }
 
 export function DatesSection({ itemProps }: SectionProps) {
-  const dates = findPickableDateRange();
+  const dates = buildPickableDateRange();
   return (
     <>
       <Form.Separator />

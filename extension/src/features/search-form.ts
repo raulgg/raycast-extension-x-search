@@ -27,11 +27,11 @@ export type AdvancedSearchValues = {
 
 export type AdvancedSearchDraft = Partial<Record<keyof AdvancedSearchValues, unknown>>;
 
-function readDraftText(value: unknown, fallback = ""): string {
+function parseDraftText(value: unknown, fallback = ""): string {
   return typeof value === "string" ? value : fallback;
 }
 
-function readDraftDay(value: unknown): Date | null {
+function parseDraftDay(value: unknown): Date | null {
   if (typeof value === "string") return parseCalendarDay(value);
   if (value instanceof Date && !Number.isNaN(value.getTime())) return value;
   return null;
@@ -47,22 +47,22 @@ export function parseFilterMode(value: unknown): FilterMode {
 
 export function restoreAdvancedSearchValues(draft: AdvancedSearchDraft = {}): AdvancedSearchValues {
   return {
-    allWords: readDraftText(draft.allWords),
-    exactPhrase: readDraftText(draft.exactPhrase),
-    anyWords: readDraftText(draft.anyWords),
-    noneWords: readDraftText(draft.noneWords),
-    hashtags: readDraftText(draft.hashtags),
-    language: readDraftText(draft.language, ANY_LANGUAGE),
-    fromAccounts: readDraftText(draft.fromAccounts),
-    toAccounts: readDraftText(draft.toAccounts),
-    mentionedAccounts: readDraftText(draft.mentionedAccounts),
+    allWords: parseDraftText(draft.allWords),
+    exactPhrase: parseDraftText(draft.exactPhrase),
+    anyWords: parseDraftText(draft.anyWords),
+    noneWords: parseDraftText(draft.noneWords),
+    hashtags: parseDraftText(draft.hashtags),
+    language: parseDraftText(draft.language, ANY_LANGUAGE),
+    fromAccounts: parseDraftText(draft.fromAccounts),
+    toAccounts: parseDraftText(draft.toAccounts),
+    mentionedAccounts: parseDraftText(draft.mentionedAccounts),
     replies: parseFilterMode(draft.replies),
     links: parseFilterMode(draft.links),
-    minReplies: readDraftText(draft.minReplies),
-    minLikes: readDraftText(draft.minLikes),
-    minReposts: readDraftText(draft.minReposts),
-    fromDate: readDraftDay(draft.fromDate),
-    toDate: readDraftDay(draft.toDate),
+    minReplies: parseDraftText(draft.minReplies),
+    minLikes: parseDraftText(draft.minLikes),
+    minReposts: parseDraftText(draft.minReposts),
+    fromDate: parseDraftDay(draft.fromDate),
+    toDate: parseDraftDay(draft.toDate),
   };
 }
 
