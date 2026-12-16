@@ -68,6 +68,7 @@ evals:
             arguments:
               requestedLanguage: en
   - input: "@x-search posts mentioning @vercel with at least 100 likes between 2026-11-01 and 2026-11-30"
+    usedAsExample: false
     mocks:
       build-x-search-link:
         searchQuery: "@vercel min_faves:100 until:2026-12-01 since:2026-11-01"
@@ -183,7 +184,8 @@ evals:
           - callsTool:
               name: build-x-search-link
               arguments:
-                exactPhrase: AI agents
+                exactPhrase:
+                  includes: AI agents
           - callsTool:
               name: build-x-search-link
               arguments:
