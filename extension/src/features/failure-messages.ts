@@ -8,13 +8,11 @@ export const SEARCH_LINK_DID_NOT_OPEN = "Could not open the search link";
 
 export const NOT_A_WHOLE_NUMBER = "Use a whole number";
 
-export const FROM_DATE_AFTER_TO_DATE = "From is after To";
-
 /** The one sentence for each kind of search problem. A new kind without copy fails the build. */
 export function describeSearchProblem(problem: SearchProblem): string {
   switch (problem.kind) {
     case "fromDateAfterToDate":
-      return FROM_DATE_AFTER_TO_DATE;
+      return "From is after To";
     case "notWholeNumber":
       return NOT_A_WHOLE_NUMBER;
     case "notCalendarDay":
