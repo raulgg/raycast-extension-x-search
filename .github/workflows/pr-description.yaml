@@ -1,0 +1,30 @@
+name: Pull Request Description
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-description-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  follows-template:
+    name: Follows the template
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the template and the check
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            .github/pull_request_template.md
+            .github/scripts/check-pr-description.sh
+          sparse-checkout-cone-mode: false
+      - name: Check the description against the template
+        env:
+          PR_DESCRIPTION: ${{ github.event.pull_request.body }}
+        run: bash .github/scripts/check-pr-description.sh .github/pull_request_template.md
